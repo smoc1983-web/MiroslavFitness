@@ -1,0 +1,189 @@
+package com.miroslavfitness.app
+
+import android.app.DatePickerDialog
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil.ImageLoader
+import coil.compose.AsyncImage
+import coil.decode.SvgDecoder
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+private val blue = Color(0xFF155AA1)
+private val yellow = Color(0xFFFFDC62)
+private val format = DateTimeFormatter.ofPattern("EEE, dd.MM", Locale.forLanguageTag("ru"))
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val model = ViewModelProvider(this)[FitnessModel::class.java]
+        setContent { FitnessApp(model) }
+    }
+}
+@Composable private fun FitnessApp(m: FitnessModel) {
+    val v by m.state.collectAsStateWithLifecycle()
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    val colors = if (v.dark) darkColorScheme(primary = Color(0xFFA8C9FF), secondary = yellow) else lightColorScheme(primary = blue, secondary = Color(0xFF805900))
+    MaterialTheme(colorScheme = colors) {
+        Scaffold(
+            bottomBar = {
+                if (v.session == null) NavigationBar {
+                    listOf("Главная","Календарь","Недели","Дневник","Настройки").forEachIndexed { i, name ->
+                        NavigationBarItem(selected = tab == i, onClick = { tab = i }, icon = { Text(listOf("⌂","▦","★","✓","⚙")[i], fontSize = 21.sp) }, label = { Text(name, maxLines = 1, fontSize = 10.sp) })
+                    }
+                }
+            }
+        ) { padding ->
+            Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (v.session != null) SessionScreen(m, v) else {
+                    Hero("МИРОСЛАВ FITNESS", "8 недель · тренировки дома")
+                    when(tab) {
+                        0 -> Home(m,v)
+                        1 -> CalendarScreen(m,v)
+                        2 -> Weeks(m,v)
+                        3 -> Diary(m,v)
+                        else -> Settings(m,v)
+                    }
+                }
+            }
+        }
+    }
+}
+@Composable private fun Hero(title: String, sub: String) {
+    Column(Modifier.fillMaxWidth().background(blue,RoundedCornerShape(18.dp)).padding(18.dp)) {
+        Text(title,color=yellow,fontWeight=FontWeight.Black,fontSize=25.sp)
+        Text(sub,color=Color.White,fontSize=15.sp)
+    }
+}
+@Composable private fun Art(path: String, ratio: Float) {
+    val context = LocalContext.current
+    val loader = remember(context) { ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build() }
+    AsyncImage(model="file:///android_asset/$path", imageLoader=loader, contentDescription="Схема упражнения или недели", contentScale=ContentScale.Fit,
+        modifier=Modifier.fillMaxWidth().aspectRatio(ratio).background(Color(0xFFF1F6FF), RoundedCornerShape(12.dp)))
+}
+@Composable private fun DayCard(m: FitnessModel,v: FitnessState,d: Day) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(14.dp), verticalArrangement=Arrangement.spacedBy(7.dp)) {
+            Text("${m.program.date(v.start,d.index).format(format)} · неделя ${d.week}", style=MaterialTheme.typography.titleMedium)
+            Text(dayLabel(d.type), fontWeight=FontWeight.Bold)
+            if(d.index in v.completed) Text("✓ Выполнено")
+            else if(d.type in listOf("strength","cardio")) {
+                Button(onClick={m.begin(d)},modifier=Modifier.fillMaxWidth()) { Text("Начать") }
+                OutlinedButton(onClick={m.markDone(d)},modifier=Modifier.fillMaxWidth()) { Text("Уже выполнено") }
+            } else Text(if(d.type=="active") "Подвижные игры или прогулка по самочувствию." else "Восстановление. Спокойная активность по желанию.")
+        }
+    }
+}
+@Composable private fun Home(m: FitnessModel,v: FitnessState) {
+    Text("Прогресс: ${v.completed.size} из 32 тренировок",style=MaterialTheme.typography.titleLarge)
+    LinearProgressIndicator(progress={v.completed.size/32f},modifier=Modifier.fillMaxWidth())
+    val today=LocalDate.now()
+    val current=m.program.days.firstOrNull { m.program.date(v.start,it.index)==today }
+    Text("Сегодня",style=MaterialTheme.typography.titleMedium)
+    if(current!=null) DayCard(m,v,current) else Text(if(today.isBefore(v.start)) "Старт: ${v.start.format(format)}" else "Календарь программы завершён. Посмотри дневник.")
+    val next=m.program.days.firstOrNull { m.program.date(v.start,it.index)>today && it.type in listOf("strength","cardio") && it.index !in v.completed }
+    if(next!=null){ Text("Следующее занятие",style=MaterialTheme.typography.titleMedium); DayCard(m,v,next) }
+    Text("Тренируйся спокойно, по самочувствию. Отдых — часть тренировки.")
+}
+@Composable private fun CalendarScreen(m: FitnessModel,v: FitnessState) {
+    var week by rememberSaveable { mutableIntStateOf(1) }
+    Row(verticalAlignment=Alignment.CenterVertically) {
+        OutlinedButton(onClick={week--},enabled=week>1) { Text("‹") }
+        Text("Неделя $week",modifier=Modifier.weight(1f).padding(horizontal=12.dp),fontWeight=FontWeight.Bold)
+        OutlinedButton(onClick={week++},enabled=week<8) { Text("›") }
+    }
+    m.program.days.filter { it.week==week }.forEach { DayCard(m,v,it) }
+}
+@Composable private fun Weeks(m: FitnessModel,v: FitnessState) {
+    var week by rememberSaveable { mutableIntStateOf(1) }
+    Row(verticalAlignment=Alignment.CenterVertically) {
+        OutlinedButton(onClick={week--},enabled=week>1) { Text("‹") }
+        Text("Неделя $week",modifier=Modifier.weight(1f).padding(horizontal=12.dp),fontWeight=FontWeight.Bold)
+        OutlinedButton(onClick={week++},enabled=week<8) { Text("›") }
+    }
+    val w=m.program.weeks[week-1]
+    if(v.start==m.program.defaultStart) Art(w.image,800f/1120f)
+    else Text("Даты пересчитаны: ${m.program.date(v.start,(week-1)*7).format(format)} — ${m.program.date(v.start,week*7-1).format(format)}")
+    Text("Силовая · ${w.sets} круг(а); кардио · ${w.rounds} круг(а)",fontWeight=FontWeight.Bold)
+    w.doses.forEach { dose ->
+        val e=m.program.exercises.getValue(dose.id)
+        Text("${e.name} — ${dose.label()}",style=MaterialTheme.typography.titleMedium)
+        Art(e.image,460f/242f)
+        Text(e.start); Text(e.execution); Text(e.safety)
+    }
+}
+@Composable private fun SessionScreen(m: FitnessModel,v: FitnessState) {
+    val s=v.session ?: return
+    val steps=m.program.steps(m.program.days[s.day])
+    val step=steps[s.step]
+    var confirm by remember { mutableStateOf(false) }
+    Hero(step.title,"Шаг ${s.step+1} из ${steps.size}")
+    LinearProgressIndicator(progress={(s.step+1f)/steps.size},modifier=Modifier.fillMaxWidth())
+    if(step.dose!=null) {
+        val d=step.dose
+        val e=m.program.exercises.getValue(d.id)
+        Text(e.name,style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
+        Text(d.label(),style=MaterialTheme.typography.headlineMedium)
+        Art(e.image,460f/242f)
+        Text("Исходное положение: ${e.start}")
+        Text("Выполнение: ${e.execution}")
+        Text("Важно: ${e.safety}")
+    }
+    if(step.detail.isNotBlank()) Text(step.detail)
+    if(step.seconds>0) {
+        Text("%02d:%02d".format(s.remaining/60,s.remaining%60),fontSize=48.sp,fontWeight=FontWeight.Black)
+        Button(onClick=m::toggleTimer,enabled=s.remaining>0,modifier=Modifier.fillMaxWidth()) { Text(if(s.deadline>0) "Пауза" else "Запустить / продолжить") }
+        if(step.title.startsWith("Отдых")) OutlinedButton(onClick=m::extraRest) { Text("+30 секунд отдыха") }
+    }
+    Button(onClick={m.next()},modifier=Modifier.fillMaxWidth()) { Text(if(s.step==steps.lastIndex) "Завершить тренировку" else "Готово · дальше") }
+    if(step.optional) OutlinedButton(onClick={m.next(true)},modifier=Modifier.fillMaxWidth()) { Text("Перейти к заминке") }
+    OutlinedButton(onClick={confirm=true},modifier=Modifier.fillMaxWidth()) { Text("Остановить тренировку") }
+    Text("При боли, головокружении или плохом самочувствии — остановись.")
+    if(confirm) AlertDialog(onDismissRequest={confirm=false},title={Text("Остановить?")},text={Text("Незавершённое занятие не будет отмечено выполненным.")},confirmButton={TextButton(onClick={m.stop();confirm=false}){Text("Остановить")}},dismissButton={TextButton(onClick={confirm=false}){Text("Продолжить")}})
+}
+@Composable private fun Diary(m:FitnessModel,v:FitnessState) {
+    Text("Дневник",style=MaterialTheme.typography.headlineSmall)
+    Text("Выполнено: ${v.completed.size} / 32",fontWeight=FontWeight.Bold)
+    if(v.completed.isEmpty()) Text("Здесь появятся выполненные тренировки.")
+    v.completed.sortedDescending().forEach { i ->
+        val day=m.program.days[i]
+        Card(Modifier.fillMaxWidth()) { Text("✓ ${m.program.date(v.start,i).format(format)} · ${dayLabel(day.type)}",Modifier.padding(16.dp)) }
+    }
+}
+@Composable private fun Settings(m:FitnessModel,v:FitnessState) {
+    val context=LocalContext.current
+    var reset by remember { mutableStateOf(false) }
+    var chooseDate by remember { mutableStateOf(false) }
+    Text("Настройки",style=MaterialTheme.typography.headlineSmall)
+    Text("Дата начала: ${v.start}")
+    OutlinedButton(onClick={chooseDate=true},modifier=Modifier.fillMaxWidth()){Text("Изменить дату начала")}
+    Row(verticalAlignment=Alignment.CenterVertically){Text("Тёмная тема",Modifier.weight(1f));Switch(checked=v.dark,onCheckedChange=m::setDark)}
+    OutlinedButton(onClick={reset=true},modifier=Modifier.fillMaxWidth()){Text("Сбросить прогресс")}
+    Text("Правила безопасности",fontWeight=FontWeight.Bold)
+    m.program.rules.forEach { Text("• $it") }
+    Text("Версия 0.1.0 · офлайн · без рекламы")
+    if(reset) AlertDialog(onDismissRequest={reset=false},title={Text("Сбросить прогресс?")},text={Text("Все локальные отметки будут удалены.")},confirmButton={TextButton(onClick={m.reset();reset=false}){Text("Сбросить")}},dismissButton={TextButton(onClick={reset=false}){Text("Отмена")}})
+    if(chooseDate) AlertDialog(onDismissRequest={chooseDate=false},title={Text("Изменить дату?")},text={Text("Новая дата пересчитает календарь и сбросит отметки.")},confirmButton={TextButton(onClick={
+        chooseDate=false
+        DatePickerDialog(context,{_,y,mo,d -> m.setStart(LocalDate.of(y,mo+1,d))},v.start.year,v.start.monthValue-1,v.start.dayOfMonth).show()
+    }){Text("Выбрать дату")}},dismissButton={TextButton(onClick={chooseDate=false}){Text("Отмена")}})
+}

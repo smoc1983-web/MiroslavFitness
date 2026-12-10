@@ -1,0 +1,83 @@
+package com.miroslavfitness.app
+
+import android.app.Application
+import android.os.SystemClock
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+
+data class Session(val day: Int, val step: Int = 0, val remaining: Int = 0, val deadline: Long = 0L)
+data class FitnessState(val start: LocalDate, val completed: Set<Int> = emptySet(), val session: Session? = null, val dark: Boolean = false)
+class FitnessModel(app: Application) : AndroidViewModel(app) {
+    val program = Program.parse(app.assets.open("program.json").bufferedReader().use { it.readText() })
+    private val prefs = app.getSharedPreferences("fitness_v1", 0)
+    private fun read(): FitnessState {
+        val start = runCatching { LocalDate.parse(prefs.getString("start", program.defaultStart.toString())) }.getOrDefault(program.defaultStart)
+        val done = prefs.getStringSet("completed", emptySet()).orEmpty().mapNotNull { it.toIntOrNull() }.filter { it in program.days.indices }.toSet()
+        val day = prefs.getInt("day", -1)
+        val step = prefs.getInt("step", 0)
+        val session = if (day in program.days.indices && program.days[day].type in listOf("strength","cardio") &&
+            step in program.steps(program.days[day]).indices) Session(day, step, prefs.getInt("remaining", 0).coerceAtLeast(0)) else null
+        // Resume persisted countdown only on explicit tap, so a process restart never advances exercise unexpectedly.
+        return FitnessState(start, done, session, prefs.getBoolean("dark", false))
+    }
+    private val mutable = MutableStateFlow(read())
+    val state = mutable.asStateFlow()
+    init {
+        viewModelScope.launch {
+            while (true) {
+                val s = mutable.value.session
+                if (s != null && s.deadline > 0) {
+                    val left = ((s.deadline - SystemClock.elapsedRealtime() + 999) / 1000).coerceAtLeast(0).toInt()
+                    if (left != s.remaining) save(mutable.value.copy(session = s.copy(remaining = left, deadline = if (left == 0) 0 else s.deadline)))
+                }
+                delay(200)
+            }
+        }
+    }
+    private fun save(v: FitnessState) {
+        mutable.value = v
+        val s = v.session
+        prefs.edit().putString("start", v.start.toString()).putStringSet("completed", v.completed.map { it.toString() }.toSet())
+            .putBoolean("dark", v.dark).putInt("day", s?.day ?: -1).putInt("step", s?.step ?: 0)
+            .putInt("remaining", s?.remaining ?: 0).apply()
+    }
+    fun setStart(date: LocalDate) { if (mutable.value.session == null) save(mutable.value.copy(start = date, completed = emptySet())) }
+    fun setDark(dark: Boolean) = save(mutable.value.copy(dark = dark))
+    fun begin(day: Day) {
+        if (mutable.value.session != null || day.index in mutable.value.completed || day.type !in listOf("strength","cardio")) return
+        save(mutable.value.copy(session = Session(day.index, remaining = program.steps(day).first().seconds)))
+    }
+    fun markDone(day: Day) { if (mutable.value.session == null && day.type in listOf("strength","cardio")) save(mutable.value.copy(completed = mutable.value.completed + day.index)) }
+    fun toggleTimer() {
+        val v = mutable.value
+        val s = v.session ?: return
+        if (s.remaining <= 0) return
+        val now = SystemClock.elapsedRealtime()
+        val updated = if (s.deadline > 0) s.copy(deadline = 0, remaining = ((s.deadline-now+999)/1000).coerceAtLeast(0).toInt())
+            else s.copy(deadline = now + s.remaining * 1000L)
+        save(v.copy(session = updated))
+    }
+    fun extraRest() {
+        val v = mutable.value
+        val s = v.session ?: return
+        val step = program.steps(program.days[s.day])[s.step]
+        if (!step.title.startsWith("Отдых")) return
+        save(v.copy(session = s.copy(remaining = s.remaining + 30, deadline = if (s.deadline > 0) s.deadline + 30000 else 0)))
+    }
+    fun next(skipOptional: Boolean = false) {
+        val v = mutable.value
+        val s = v.session ?: return
+        val steps = program.steps(program.days[s.day])
+        var next = s.step + 1
+        if (skipOptional) while (next < steps.size && steps[next].optional) next++
+        if (next >= steps.size) save(v.copy(completed = v.completed + s.day, session = null))
+        else save(v.copy(session = s.copy(step = next, remaining = steps[next].seconds, deadline = 0)))
+    }
+    fun stop() = save(mutable.value.copy(session = null))
+    fun reset() = save(mutable.value.copy(completed = emptySet(), session = null))
+}
