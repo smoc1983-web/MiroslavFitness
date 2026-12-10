@@ -93,7 +93,7 @@
     "wall_pushup": {
       "id": "wall_pushup",
       "name": "Отжимания от стены",
-      "illustration": "assets/exercises/wall_pushup.png",
+      "illustration": "assets/exercises/wall_pushup.svg",
       "starting_position": "Встань лицом к стене, ладони на уровне груди, чуть шире плеч.",
       "execution": "Согни локти, приблизь грудь к стене, затем плавно выпрямись. Выдыхай при отталкивании.",
       "technique_and_safety": "Держи корпус прямо, не прогибай поясницу. Если легко, отойди чуть дальше. Только после освоения техники можно использовать устойчивую высокую опору."
@@ -101,7 +101,7 @@
     "squat": {
       "id": "squat",
       "name": "Приседания",
-      "illustration": "assets/exercises/squat.png",
+      "illustration": "assets/exercises/squat.svg",
       "starting_position": "Стопы примерно на ширине плеч, носки слегка наружу, руки перед собой.",
       "execution": "Отведи таз назад, согни колени до удобной глубины, затем встань.",
       "technique_and_safety": "Пятки на полу, колени направлены вслед за носками. Не спеши и не приседай через боль."
@@ -109,7 +109,7 @@
     "plank": {
       "id": "plank",
       "name": "Планка",
-      "illustration": "assets/exercises/plank.png",
+      "illustration": "assets/exercises/plank.svg",
       "starting_position": "Локти под плечами, опора на предплечья и носки или колени для облегчения.",
       "execution": "Удерживай корпус ровным, дыши спокойно. Опустись, как только техника ухудшается.",
       "technique_and_safety": "Не прогибай поясницу и не поднимай таз слишком высоко. Не задерживай дыхание."
@@ -117,7 +117,7 @@
     "bridge": {
       "id": "bridge",
       "name": "Ягодичный мостик",
-      "illustration": "assets/exercises/bridge.png",
+      "illustration": "assets/exercises/bridge.svg",
       "starting_position": "Ляг на спину, согни колени, стопы на полу, руки вдоль тела.",
       "execution": "Подними таз до комфортной прямой линии плечи–таз–колени, затем медленно опусти.",
       "technique_and_safety": "Не отталкивайся шеей, не переразгибай поясницу."
@@ -125,7 +125,7 @@
     "bird_dog": {
       "id": "bird_dog",
       "name": "Рука и противоположная нога",
-      "illustration": "assets/exercises/bird_dog.png",
+      "illustration": "assets/exercises/bird_dog.svg",
       "starting_position": "Встань на четвереньки: ладони под плечами, колени под тазом.",
       "execution": "Вытяни правую руку и левую ногу, вернись; затем левую руку и правую ногу.",
       "technique_and_safety": "Таз ровный, спина нейтральная. Можно сначала поднимать только руку или ногу. Повторы указаны на каждую сторону."
@@ -133,7 +133,7 @@
     "march": {
       "id": "march",
       "name": "Ходьба на месте с подъёмом коленей",
-      "illustration": "assets/exercises/march.png",
+      "illustration": "assets/exercises/march.svg",
       "starting_position": "Встань прямо, стопы на ширине таза.",
       "execution": "Шагай на месте, поочерёдно поднимай колени до удобной высоты, двигай руками.",
       "technique_and_safety": "Не подпрыгивай, держи разговорный темп, сохраняй равновесие."
@@ -141,7 +141,7 @@
     "jumping_jack": {
       "id": "jumping_jack",
       "name": "Прыжки с разведением рук и ног",
-      "illustration": "assets/exercises/jumping_jack.png",
+      "illustration": "assets/exercises/jumping_jack.svg",
       "starting_position": "Встань прямо, руки вдоль тела, ноги вместе.",
       "execution": "Небольшим прыжком разведи ноги и подними руки, вернись в исходное положение.",
       "technique_and_safety": "Приземляйся мягко. Более лёгкий вариант: поочерёдные шаги в стороны с подъёмом рук, без прыжков."
@@ -149,7 +149,7 @@
     "cross_knee": {
       "id": "cross_knee",
       "name": "Локоть к противоположному колену",
-      "illustration": "assets/exercises/cross_knee.png",
+      "illustration": "assets/exercises/cross_knee.svg",
       "starting_position": "Встань прямо, руки свободно согнуты.",
       "execution": "Подними колено и направь к нему противоположный локоть, затем поменяй сторону.",
       "technique_and_safety": "Не тяни шею руками и не скручивай корпус резко. Касаться необязательно."
@@ -157,7 +157,7 @@
     "shadow_box": {
       "id": "shadow_box",
       "name": "Бой с тенью",
-      "illustration": "assets/exercises/shadow_box.png",
+      "illustration": "assets/exercises/shadow_box.svg",
       "starting_position": "Встань устойчиво, колени слегка согнуты, кулаки у груди.",
       "execution": "Поочерёдно выполняй лёгкие движения руками вперёд, возвращай их обратно.",
       "technique_and_safety": "Не бей по предметам, не выпрямляй локти резко. Дыши спокойно; вокруг должно быть свободное место."
@@ -165,7 +165,7 @@
     "calf_raise": {
       "id": "calf_raise",
       "name": "Подъём на носки",
-      "illustration": "assets/exercises/calf_raise.png",
+      "illustration": "assets/exercises/calf_raise.svg",
       "starting_position": "Встань прямо, при необходимости придерживайся стены.",
       "execution": "Медленно поднимись на носки и плавно опусти пятки.",
       "technique_and_safety": "Не раскачивайся, не пружинь, держи равновесие."
@@ -173,7 +173,7 @@
     "arm_circles": {
       "id": "arm_circles",
       "name": "Вращение руками",
-      "illustration": "assets/exercises/arm_circles.png",
+      "illustration": "assets/exercises/arm_circles.svg",
       "starting_position": "Встань прямо, руки свободно разведены.",
       "execution": "Выполни небольшие плавные круги руками в комфортном диапазоне.",
       "technique_and_safety": "Не делай резких махов."
@@ -181,7 +181,7 @@
     "trunk_turn": {
       "id": "trunk_turn",
       "name": "Повороты туловища",
-      "illustration": "assets/exercises/trunk_turn.png",
+      "illustration": "assets/exercises/trunk_turn.svg",
       "starting_position": "Встань устойчиво, руки на поясе или согнуты.",
       "execution": "Плавно поверни корпус вправо и влево, без усилия.",
       "technique_and_safety": "Не выполняй резкие скручивания."
@@ -189,7 +189,7 @@
     "side_bend": {
       "id": "side_bend",
       "name": "Наклоны в стороны",
-      "illustration": "assets/exercises/side_bend.png",
+      "illustration": "assets/exercises/side_bend.svg",
       "starting_position": "Встань прямо, стопы на ширине плеч.",
       "execution": "Плавно наклонись вправо и влево в удобном диапазоне.",
       "technique_and_safety": "Не пружинь и не наклоняйся через боль."
@@ -200,7 +200,7 @@
       "week": 1,
       "start_date": "2026-12-10",
       "end_date": "2026-12-16",
-      "poster": "assets/weeks/week_01.png",
+      "poster": "assets/weeks/week_01.svg",
       "strength_sets": 1,
       "strength_duration_minutes": [
         10,
@@ -294,7 +294,7 @@
       "week": 2,
       "start_date": "2026-12-17",
       "end_date": "2026-12-23",
-      "poster": "assets/weeks/week_02.png",
+      "poster": "assets/weeks/week_02.svg",
       "strength_sets": 1,
       "strength_duration_minutes": [
         10,
@@ -388,7 +388,7 @@
       "week": 3,
       "start_date": "2026-12-24",
       "end_date": "2026-12-30",
-      "poster": "assets/weeks/week_03.png",
+      "poster": "assets/weeks/week_03.svg",
       "strength_sets": 1,
       "strength_duration_minutes": [
         15,
@@ -482,7 +482,7 @@
       "week": 4,
       "start_date": "2026-12-31",
       "end_date": "2027-01-06",
-      "poster": "assets/weeks/week_04.png",
+      "poster": "assets/weeks/week_04.svg",
       "strength_sets": 1,
       "strength_duration_minutes": [
         15,
@@ -576,7 +576,7 @@
       "week": 5,
       "start_date": "2027-01-07",
       "end_date": "2027-01-13",
-      "poster": "assets/weeks/week_05.png",
+      "poster": "assets/weeks/week_05.svg",
       "strength_sets": 2,
       "strength_duration_minutes": [
         20,
@@ -670,7 +670,7 @@
       "week": 6,
       "start_date": "2027-01-14",
       "end_date": "2027-01-20",
-      "poster": "assets/weeks/week_06.png",
+      "poster": "assets/weeks/week_06.svg",
       "strength_sets": 2,
       "strength_duration_minutes": [
         20,
@@ -764,7 +764,7 @@
       "week": 7,
       "start_date": "2027-01-21",
       "end_date": "2027-01-27",
-      "poster": "assets/weeks/week_07.png",
+      "poster": "assets/weeks/week_07.svg",
       "strength_sets": 2,
       "strength_duration_minutes": [
         25,
@@ -858,7 +858,7 @@
       "week": 8,
       "start_date": "2027-01-28",
       "end_date": "2027-02-03",
-      "poster": "assets/weeks/week_08.png",
+      "poster": "assets/weeks/week_08.svg",
       "strength_sets": 2,
       "strength_duration_minutes": [
         25,
@@ -949,5 +949,7 @@
       ]
     }
   ],
-  "initial_progress": []
+  "initial_progress": [],
+  "illustration_format": "svg",
+  "illustration_note": "Векторные учебные схемы — временная замена исходным PNG-комиксам с персонализированным лицом."
 }
