@@ -96,7 +96,11 @@
       "illustration": "assets/exercises/wall_pushup.svg",
       "starting_position": "Встань лицом к стене, ладони на уровне груди, чуть шире плеч.",
       "execution": "Согни локти, приблизь грудь к стене, затем плавно выпрямись. Выдыхай при отталкивании.",
-      "technique_and_safety": "Держи корпус прямо, не прогибай поясницу. Если легко, отойди чуть дальше. Только после освоения техники можно использовать устойчивую высокую опору."
+      "technique_and_safety": "Держи корпус прямо, не прогибай поясницу. Если легко, отойди чуть дальше. Только после освоения техники можно использовать устойчивую высокую опору.",
+      "animation": "assets/animations/wall_pushup.gif",
+      "animation_frame_ms": 680,
+      "animation_speed": 0.25,
+      "animation_style": "cartoon_gif"
     },
     "squat": {
       "id": "squat",
@@ -104,7 +108,11 @@
       "illustration": "assets/exercises/squat.svg",
       "starting_position": "Стопы примерно на ширине плеч, носки слегка наружу, руки перед собой.",
       "execution": "Отведи таз назад, согни колени до удобной глубины, затем встань.",
-      "technique_and_safety": "Пятки на полу, колени направлены вслед за носками. Не спеши и не приседай через боль."
+      "technique_and_safety": "Пятки на полу, колени направлены вслед за носками. Не спеши и не приседай через боль.",
+      "animation": "assets/animations/squat.gif",
+      "animation_frame_ms": 680,
+      "animation_speed": 0.25,
+      "animation_style": "cartoon_gif"
     },
     "plank": {
       "id": "plank",
@@ -112,7 +120,11 @@
       "illustration": "assets/exercises/plank.svg",
       "starting_position": "Локти под плечами, опора на предплечья и носки или колени для облегчения.",
       "execution": "Удерживай корпус ровным, дыши спокойно. Опустись, как только техника ухудшается.",
-      "technique_and_safety": "Не прогибай поясницу и не поднимай таз слишком высоко. Не задерживай дыхание."
+      "technique_and_safety": "Не прогибай поясницу и не поднимай таз слишком высоко. Не задерживай дыхание.",
+      "animation": "assets/animations/plank.gif",
+      "animation_frame_ms": 720,
+      "animation_speed": 0.25,
+      "animation_style": "cartoon_gif"
     },
     "bridge": {
       "id": "bridge",
@@ -120,7 +132,11 @@
       "illustration": "assets/exercises/bridge.svg",
       "starting_position": "Ляг на спину, согни колени, стопы на полу, руки вдоль тела.",
       "execution": "Подними таз до комфортной прямой линии плечи–таз–колени, затем медленно опусти.",
-      "technique_and_safety": "Не отталкивайся шеей, не переразгибай поясницу."
+      "technique_and_safety": "Не отталкивайся шеей, не переразгибай поясницу.",
+      "animation": "assets/animations/bridge.gif",
+      "animation_frame_ms": 720,
+      "animation_speed": 0.25,
+      "animation_style": "cartoon_gif"
     },
     "bird_dog": {
       "id": "bird_dog",
@@ -128,7 +144,11 @@
       "illustration": "assets/exercises/bird_dog.svg",
       "starting_position": "Встань на четвереньки: ладони под плечами, колени под тазом.",
       "execution": "Вытяни правую руку и левую ногу, вернись; затем левую руку и правую ногу.",
-      "technique_and_safety": "Таз ровный, спина нейтральная. Можно сначала поднимать только руку или ногу. Повторы указаны на каждую сторону."
+      "technique_and_safety": "Таз ровный, спина нейтральная. Можно сначала поднимать только руку или ногу. Повторы указаны на каждую сторону.",
+      "animation": "assets/animations/bird_dog.gif",
+      "animation_frame_ms": 720,
+      "animation_speed": 0.25,
+      "animation_style": "cartoon_gif"
     },
     "march": {
       "id": "march",
@@ -136,7 +156,11 @@
       "illustration": "assets/exercises/march.svg",
       "starting_position": "Встань прямо, стопы на ширине таза.",
       "execution": "Шагай на месте, поочерёдно поднимай колени до удобной высоты, двигай руками.",
-      "technique_and_safety": "Не подпрыгивай, держи разговорный темп, сохраняй равновесие."
+      "technique_and_safety": "Не подпрыгивай, держи разговорный темп, сохраняй равновесие.",
+      "animation": "assets/animations/march.gif",
+      "animation_frame_ms": 720,
+      "animation_speed": 0.25,
+      "animation_style": "cartoon_gif"
     },
     "jumping_jack": {
       "id": "jumping_jack",
@@ -144,7 +168,11 @@
       "illustration": "assets/exercises/jumping_jack.svg",
       "starting_position": "Встань прямо, руки вдоль тела, ноги вместе.",
       "execution": "Небольшим прыжком разведи ноги и подними руки, вернись в исходное положение.",
-      "technique_and_safety": "Приземляйся мягко. Более лёгкий вариант: поочерёдные шаги в стороны с подъёмом рук, без прыжков."
+      "technique_and_safety": "Приземляйся мягко. Более лёгкий вариант: поочерёдные шаги в стороны с подъёмом рук, без прыжков.",
+      "animation": "assets/animations/jumping_jack.gif",
+      "animation_frame_ms": 640,
+      "animation_speed": 0.25,
+      "animation_style": "cartoon_gif"
     },
     "cross_knee": {
       "id": "cross_knee",
@@ -152,7 +180,11 @@
       "illustration": "assets/exercises/cross_knee.svg",
       "starting_position": "Встань прямо, руки свободно согнуты.",
       "execution": "Подними колено и направь к нему противоположный локоть, затем поменяй сторону.",
-      "technique_and_safety": "Не тяни шею руками и не скручивай корпус резко. Касаться необязательно."
+      "technique_and_safety": "Не тяни шею руками и не скручивай корпус резко. Касаться необязательно.",
+      "animation": "assets/animations/cross_knee.gif",
+      "animation_frame_ms": 680,
+      "animation_speed": 0.25,
+      "animation_style": "cartoon_gif"
     },
     "shadow_box": {
       "id": "shadow_box",
@@ -160,7 +192,11 @@
       "illustration": "assets/exercises/shadow_box.svg",
       "starting_position": "Встань устойчиво, колени слегка согнуты, кулаки у груди.",
       "execution": "Поочерёдно выполняй лёгкие движения руками вперёд, возвращай их обратно.",
-      "technique_and_safety": "Не бей по предметам, не выпрямляй локти резко. Дыши спокойно; вокруг должно быть свободное место."
+      "technique_and_safety": "Не бей по предметам, не выпрямляй локти резко. Дыши спокойно; вокруг должно быть свободное место.",
+      "animation": "assets/animations/shadow_box.gif",
+      "animation_frame_ms": 600,
+      "animation_speed": 0.25,
+      "animation_style": "cartoon_gif"
     },
     "calf_raise": {
       "id": "calf_raise",
@@ -168,7 +204,11 @@
       "illustration": "assets/exercises/calf_raise.svg",
       "starting_position": "Встань прямо, при необходимости придерживайся стены.",
       "execution": "Медленно поднимись на носки и плавно опусти пятки.",
-      "technique_and_safety": "Не раскачивайся, не пружинь, держи равновесие."
+      "technique_and_safety": "Не раскачивайся, не пружинь, держи равновесие.",
+      "animation": "assets/animations/calf_raise.gif",
+      "animation_frame_ms": 680,
+      "animation_speed": 0.25,
+      "animation_style": "cartoon_gif"
     },
     "arm_circles": {
       "id": "arm_circles",
@@ -176,7 +216,11 @@
       "illustration": "assets/exercises/arm_circles.svg",
       "starting_position": "Встань прямо, руки свободно разведены.",
       "execution": "Выполни небольшие плавные круги руками в комфортном диапазоне.",
-      "technique_and_safety": "Не делай резких махов."
+      "technique_and_safety": "Не делай резких махов.",
+      "animation": "assets/animations/arm_circles.gif",
+      "animation_frame_ms": 680,
+      "animation_speed": 0.25,
+      "animation_style": "cartoon_gif"
     },
     "trunk_turn": {
       "id": "trunk_turn",
@@ -184,7 +228,16 @@
       "illustration": "assets/exercises/trunk_turn.svg",
       "starting_position": "Встань устойчиво, руки на поясе или согнуты.",
       "execution": "Плавно поверни корпус вправо и влево, без усилия.",
-      "technique_and_safety": "Не выполняй резкие скручивания."
+      "technique_and_safety": "Не выполняй резкие скручивания.",
+      "animation_frames": [
+        "assets/animations/trunk_turn_neutral.svg",
+        "assets/exercises/trunk_turn.svg",
+        "assets/animations/trunk_turn_neutral.svg",
+        "assets/animations/trunk_turn_opposite.svg"
+      ],
+      "animation_frame_ms": 680,
+      "animation_speed": 0.25,
+      "animation_style": "vector_fallback"
     },
     "side_bend": {
       "id": "side_bend",
@@ -192,7 +245,16 @@
       "illustration": "assets/exercises/side_bend.svg",
       "starting_position": "Встань прямо, стопы на ширине плеч.",
       "execution": "Плавно наклонись вправо и влево в удобном диапазоне.",
-      "technique_and_safety": "Не пружинь и не наклоняйся через боль."
+      "technique_and_safety": "Не пружинь и не наклоняйся через боль.",
+      "animation_frames": [
+        "assets/animations/side_bend_neutral.svg",
+        "assets/exercises/side_bend.svg",
+        "assets/animations/side_bend_neutral.svg",
+        "assets/animations/side_bend_opposite.svg"
+      ],
+      "animation_frame_ms": 680,
+      "animation_speed": 0.25,
+      "animation_style": "vector_fallback"
     }
   },
   "weeks": [
@@ -951,5 +1013,6 @@
   ],
   "initial_progress": [],
   "illustration_format": "svg",
-  "illustration_note": "Детализированные векторные иллюстрации по мотивам согласованного мультяшного макета; не точные копии PNG и не портретное сходство."
+  "illustration_note": "11 оригинальных мультяшных GIF с замедлением 0,25× и 2 покадровые SVG-демонстрации. Недельные карточки остаются статическими.",
+  "animation_speed": 0.25
 }

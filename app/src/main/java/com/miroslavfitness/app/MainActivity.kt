@@ -2,11 +2,13 @@ package com.miroslavfitness.app
 
 import android.app.DatePickerDialog
 import android.os.Bundle
+import android.os.Build
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -25,6 +27,11 @@ import androidx.compose.ui.unit.sp
 import coil.ImageLoader
 import coil.compose.AsyncImage
 import coil.decode.SvgDecoder
+import coil.decode.GifDecoder
+import coil.decode.ImageDecoderDecoder
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -46,13 +53,14 @@ class MainActivity : ComponentActivity() {
     MaterialTheme(colorScheme = colors) {
         Scaffold(
             bottomBar = {
-                if (v.session == null) NavigationBar {
+                if (v.session != null) SessionControls(m, v) else NavigationBar {
                     listOf("Главная","Календарь","Недели","Дневник","Настройки").forEachIndexed { i, name ->
                         NavigationBarItem(selected = tab == i, onClick = { tab = i }, icon = { Text(listOf("⌂","▦","★","✓","⚙")[i], fontSize = 21.sp) }, label = { Text(name, maxLines = 1, fontSize = 10.sp) })
                     }
                 }
             }
         ) { padding ->
+            key(v.session?.day, v.session?.step, tab) {
             Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (v.session != null) SessionScreen(m, v) else {
                     Hero("МИРОСЛАВ FITNESS", "8 недель · тренировки дома")
@@ -65,6 +73,7 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
+            }
         }
     }
 }
@@ -74,11 +83,48 @@ class MainActivity : ComponentActivity() {
         Text(sub,color=Color.White,fontSize=15.sp)
     }
 }
-@Composable private fun Art(path: String, ratio: Float) {
+@Composable private fun LocalArtwork(path: String, modifier: Modifier) {
     val context = LocalContext.current
-    val loader = remember(context) { ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build() }
-    AsyncImage(model="file:///android_asset/$path", imageLoader=loader, contentDescription="Схема упражнения или недели", contentScale=ContentScale.Fit,
-        modifier=Modifier.fillMaxWidth().aspectRatio(ratio).background(Color(0xFFF1F6FF), RoundedCornerShape(12.dp)))
+    val loader = remember(context) {
+        ImageLoader.Builder(context).components {
+            add(SvgDecoder.Factory())
+            if (Build.VERSION.SDK_INT >= 28) add(ImageDecoderDecoder.Factory()) else add(GifDecoder.Factory())
+        }.build()
+    }
+    AsyncImage(model = "file:///android_asset/$path", imageLoader = loader,
+        contentDescription = "Иллюстрация упражнения или недели", contentScale = ContentScale.Fit,
+        modifier = modifier)
+}
+@Composable private fun Art(path: String, ratio: Float, frames: List<String> = emptyList(), frameMs: Long = 680L) {
+    var enlarged by remember(path) { mutableStateOf(false) }
+    var frame by remember(path, frames) { mutableIntStateOf(0) }
+    LaunchedEffect(path, frames, frameMs) {
+        if (frames.isNotEmpty()) while (true) {
+            delay(frameMs)
+            frame = (frame + 1) % frames.size
+        }
+    }
+    val current = if (frames.isEmpty()) path else frames[frame % frames.size]
+    if (!enlarged) LocalArtwork(current, Modifier.fillMaxWidth().aspectRatio(ratio)
+        .background(Color(0xFFF1F6FF), RoundedCornerShape(12.dp)).clickable { enlarged = true })
+    else {
+        // Keep the original layout stable while showing the enlarged image.
+        Spacer(Modifier.fillMaxWidth().aspectRatio(ratio))
+        Dialog(onDismissRequest = { enlarged = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+            Surface(modifier = Modifier.fillMaxWidth().padding(8.dp), shape = RoundedCornerShape(16.dp)) {
+                Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LocalArtwork(current, Modifier.fillMaxWidth().heightIn(max = 520.dp).aspectRatio(ratio))
+                    Button(onClick = { enlarged = false }, modifier = Modifier.fillMaxWidth()) { Text("Закрыть") }
+                }
+            }
+        }
+    }
+}
+@Composable private fun ExerciseArt(e: Exercise) {
+    val hasMotion = e.animation != null || e.animationFrames.isNotEmpty()
+    Art(e.animation ?: e.image, if (e.animation != null) 1.97f else 460f / 242f,
+        e.animationFrames, e.frameMs)
+    if (hasMotion) Text("Демонстрация 0,25× · нажми, чтобы увеличить", style = MaterialTheme.typography.labelMedium)
 }
 @Composable private fun DayCard(m: FitnessModel,v: FitnessState,d: Day) {
     Card(Modifier.fillMaxWidth()) {
@@ -127,7 +173,7 @@ class MainActivity : ComponentActivity() {
     w.doses.forEach { dose ->
         val e=m.program.exercises.getValue(dose.id)
         Text("${e.name} — ${dose.label()}",style=MaterialTheme.typography.titleMedium)
-        Art(e.image,460f/242f)
+        ExerciseArt(e)
         Text(e.start); Text(e.execution); Text(e.safety)
     }
 }
@@ -135,7 +181,6 @@ class MainActivity : ComponentActivity() {
     val s=v.session ?: return
     val steps=m.program.steps(m.program.days[s.day])
     val step=steps[s.step]
-    var confirm by remember { mutableStateOf(false) }
     Hero(step.title,"Шаг ${s.step+1} из ${steps.size}")
     LinearProgressIndicator(progress={(s.step+1f)/steps.size},modifier=Modifier.fillMaxWidth())
     if(step.dose!=null) {
@@ -143,22 +188,45 @@ class MainActivity : ComponentActivity() {
         val e=m.program.exercises.getValue(d.id)
         Text(e.name,style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
         Text(d.label(),style=MaterialTheme.typography.headlineMedium)
-        Art(e.image,460f/242f)
+        ExerciseArt(e)
         Text("Исходное положение: ${e.start}")
         Text("Выполнение: ${e.execution}")
         Text("Важно: ${e.safety}")
     }
     if(step.detail.isNotBlank()) Text(step.detail)
-    if(step.seconds>0) {
-        Text("%02d:%02d".format(s.remaining/60,s.remaining%60),fontSize=48.sp,fontWeight=FontWeight.Black)
-        Button(onClick=m::toggleTimer,enabled=s.remaining>0,modifier=Modifier.fillMaxWidth()) { Text(if(s.deadline>0) "Пауза" else "Запустить / продолжить") }
-        if(step.title.startsWith("Отдых")) OutlinedButton(onClick=m::extraRest) { Text("+30 секунд отдыха") }
-    }
-    Button(onClick={m.next()},modifier=Modifier.fillMaxWidth()) { Text(if(s.step==steps.lastIndex) "Завершить тренировку" else "Готово · дальше") }
-    if(step.optional) OutlinedButton(onClick={m.next(true)},modifier=Modifier.fillMaxWidth()) { Text("Перейти к заминке") }
-    OutlinedButton(onClick={confirm=true},modifier=Modifier.fillMaxWidth()) { Text("Остановить тренировку") }
     Text("При боли, головокружении или плохом самочувствии — остановись.")
-    if(confirm) AlertDialog(onDismissRequest={confirm=false},title={Text("Остановить?")},text={Text("Незавершённое занятие не будет отмечено выполненным.")},confirmButton={TextButton(onClick={m.stop();confirm=false}){Text("Остановить")}},dismissButton={TextButton(onClick={confirm=false}){Text("Продолжить")}})
+}
+@Composable private fun SessionControls(m: FitnessModel,v: FitnessState) {
+    val s=v.session ?: return
+    val steps=m.program.steps(m.program.days[s.day])
+    val step=steps[s.step]
+    var confirm by remember { mutableStateOf(false) }
+    Surface(shadowElevation=6.dp, tonalElevation=3.dp) {
+        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal=16.dp,vertical=8.dp),
+            verticalArrangement=Arrangement.spacedBy(4.dp)) {
+            if(step.seconds>0) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically, horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    Text("%02d:%02d".format(s.remaining/60,s.remaining%60),fontSize=34.sp,fontWeight=FontWeight.Black,
+                        modifier=Modifier.weight(1f))
+                    Button(onClick=m::toggleTimer,enabled=s.remaining>0) {
+                        Text(if(s.deadline>0) "Пауза" else if(s.remaining>0) "Старт / далее" else "Время вышло")
+                    }
+                }
+            }
+            Button(onClick={m.next()},modifier=Modifier.fillMaxWidth()) {
+                Text(if(s.step==steps.lastIndex) "Завершить тренировку" else "Готово · дальше")
+            }
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
+                TextButton(onClick={confirm=true}) { Text("Остановить") }
+                if(step.optional) TextButton(onClick={m.next(true)}) { Text("К заминке") }
+                if(step.title.startsWith("Отдых")) TextButton(onClick=m::extraRest) { Text("+30 сек.") }
+            }
+        }
+    }
+    if(confirm) AlertDialog(onDismissRequest={confirm=false},title={Text("Остановить?")},
+        text={Text("Незавершённое занятие не будет отмечено выполненным.")},
+        confirmButton={TextButton(onClick={m.stop();confirm=false}){Text("Остановить")}},
+        dismissButton={TextButton(onClick={confirm=false}){Text("Продолжить")}})
 }
 @Composable private fun Diary(m:FitnessModel,v:FitnessState) {
     Text("Дневник",style=MaterialTheme.typography.headlineSmall)
@@ -180,7 +248,7 @@ class MainActivity : ComponentActivity() {
     OutlinedButton(onClick={reset=true},modifier=Modifier.fillMaxWidth()){Text("Сбросить прогресс")}
     Text("Правила безопасности",fontWeight=FontWeight.Bold)
     m.program.rules.forEach { Text("• $it") }
-    Text("Версия 0.1.1 · офлайн · без рекламы")
+    Text("Версия 0.1.2 · офлайн · без рекламы")
     if(reset) AlertDialog(onDismissRequest={reset=false},title={Text("Сбросить прогресс?")},text={Text("Все локальные отметки будут удалены.")},confirmButton={TextButton(onClick={m.reset();reset=false}){Text("Сбросить")}},dismissButton={TextButton(onClick={reset=false}){Text("Отмена")}})
     if(chooseDate) AlertDialog(onDismissRequest={chooseDate=false},title={Text("Изменить дату?")},text={Text("Новая дата пересчитает календарь и сбросит отметки.")},confirmButton={TextButton(onClick={
         chooseDate=false

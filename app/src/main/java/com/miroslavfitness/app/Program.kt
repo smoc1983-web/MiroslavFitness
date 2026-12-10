@@ -8,7 +8,8 @@ data class Dose(val id: String, val amount: Int, val unit: String, val perSide: 
     fun label(): String = (if (max != null) "$amount–$max" else "$amount") +
         (if (unit == "seconds") " сек." else " раз") + if (perSide) " на сторону" else ""
 }
-data class Exercise(val name: String, val image: String, val start: String, val execution: String, val safety: String)
+data class Exercise(val name: String, val image: String, val start: String, val execution: String, val safety: String,
+    val animation: String? = null, val animationFrames: List<String> = emptyList(), val frameMs: Long = 680L)
 data class Day(val index: Int, val week: Int, val type: String)
 data class Week(val number: Int, val image: String, val sets: Int, val rounds: Int, val doses: List<Dose>)
 data class Step(val title: String, val dose: Dose? = null, val seconds: Int = 0, val detail: String = "", val optional: Boolean = false)
@@ -48,7 +49,10 @@ data class Program(val defaultStart: LocalDate, val days: List<Day>, val weeks: 
             val exercises = lib.keys().asSequence().associateWith { key ->
                 val o = lib.getJSONObject(key)
                 Exercise(o.getString("name"), o.getString("illustration"), o.getString("starting_position"),
-                    o.getString("execution"), o.getString("technique_and_safety"))
+                    o.getString("execution"), o.getString("technique_and_safety"),
+                    o.optString("animation", "").takeIf { it.isNotBlank() },
+                    o.optJSONArray("animation_frames")?.let { frames -> frames.list { frames.getString(it) } }.orEmpty(),
+                    o.optLong("animation_frame_ms", 680L))
             }
             val a = root.getJSONArray("weeks")
             val days = mutableListOf<Day>()
