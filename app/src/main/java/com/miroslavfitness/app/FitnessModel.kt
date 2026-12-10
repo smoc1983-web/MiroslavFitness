@@ -1,6 +1,8 @@
 package com.miroslavfitness.app
 
 import android.app.Application
+import android.media.AudioManager
+import android.media.ToneGenerator
 import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -11,10 +13,11 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 data class Session(val day: Int, val step: Int = 0, val remaining: Int = 0, val deadline: Long = 0L)
-data class FitnessState(val start: LocalDate, val completed: Set<Int> = emptySet(), val session: Session? = null, val dark: Boolean = false)
+data class FitnessState(val start: LocalDate, val completed: Set<Int> = emptySet(), val session: Session? = null, val dark: Boolean = false, val soundEnabled: Boolean = true)
 class FitnessModel(app: Application) : AndroidViewModel(app) {
     val program = Program.parse(app.assets.open("program.json").bufferedReader().use { it.readText() })
     private val prefs = app.getSharedPreferences("fitness_v1", 0)
+    private var tone: ToneGenerator? = null
     private fun read(): FitnessState {
         val start = runCatching { LocalDate.parse(prefs.getString("start", program.defaultStart.toString())) }.getOrDefault(program.defaultStart)
         val done = prefs.getStringSet("completed", emptySet()).orEmpty().mapNotNull { it.toIntOrNull() }.filter { it in program.days.indices }.toSet()
@@ -23,7 +26,7 @@ class FitnessModel(app: Application) : AndroidViewModel(app) {
         val session = if (day in program.days.indices && program.days[day].type in listOf("strength","cardio") &&
             step in program.steps(program.days[day]).indices) Session(day, step, prefs.getInt("remaining", 0).coerceAtLeast(0)) else null
         // Resume persisted countdown only on explicit tap, so a process restart never advances exercise unexpectedly.
-        return FitnessState(start, done, session, prefs.getBoolean("dark", false))
+        return FitnessState(start, done, session, prefs.getBoolean("dark", false), prefs.getBoolean("sound_enabled", true))
     }
     private val mutable = MutableStateFlow(read())
     val state = mutable.asStateFlow()
@@ -32,8 +35,11 @@ class FitnessModel(app: Application) : AndroidViewModel(app) {
             while (true) {
                 val s = mutable.value.session
                 if (s != null && s.deadline > 0) {
-                    val left = ((s.deadline - SystemClock.elapsedRealtime() + 999) / 1000).coerceAtLeast(0).toInt()
-                    if (left != s.remaining) save(mutable.value.copy(session = s.copy(remaining = left, deadline = if (left == 0) 0 else s.deadline)))
+                    val left = remainingSeconds(s.deadline, SystemClock.elapsedRealtime())
+                    if (left != s.remaining || left == 0) {
+                        save(mutable.value.copy(session = s.copy(remaining = left, deadline = if (left == 0) 0 else s.deadline)))
+                        if (left == 0) playCompletionTone()
+                    }
                 }
                 delay(200)
             }
@@ -43,11 +49,27 @@ class FitnessModel(app: Application) : AndroidViewModel(app) {
         mutable.value = v
         val s = v.session
         prefs.edit().putString("start", v.start.toString()).putStringSet("completed", v.completed.map { it.toString() }.toSet())
-            .putBoolean("dark", v.dark).putInt("day", s?.day ?: -1).putInt("step", s?.step ?: 0)
+            .putBoolean("dark", v.dark).putBoolean("sound_enabled", v.soundEnabled).putInt("day", s?.day ?: -1).putInt("step", s?.step ?: 0)
             .putInt("remaining", s?.remaining ?: 0).apply()
     }
     fun setStart(date: LocalDate) { if (mutable.value.session == null) save(mutable.value.copy(start = date, completed = emptySet())) }
     fun setDark(dark: Boolean) = save(mutable.value.copy(dark = dark))
+    fun setSoundEnabled(enabled: Boolean) {
+        save(mutable.value.copy(soundEnabled = enabled))
+        if (!enabled) tone?.stopTone()
+    }
+    private fun playCompletionTone() {
+        if (!mutable.value.soundEnabled) return
+        runCatching {
+            val generator = tone ?: ToneGenerator(AudioManager.STREAM_MUSIC, 55).also { tone = it }
+            generator.startTone(ToneGenerator.TONE_PROP_ACK, 250)
+        }
+    }
+    override fun onCleared() {
+        tone?.release()
+        tone = null
+        super.onCleared()
+    }
     fun begin(day: Day) {
         if (mutable.value.session != null || day.index in mutable.value.completed || day.type !in listOf("strength","cardio")) return
         save(mutable.value.copy(session = Session(day.index, remaining = program.steps(day).first().seconds)))
@@ -58,16 +80,21 @@ class FitnessModel(app: Application) : AndroidViewModel(app) {
         val s = v.session ?: return
         if (s.remaining <= 0) return
         val now = SystemClock.elapsedRealtime()
-        val updated = if (s.deadline > 0) s.copy(deadline = 0, remaining = ((s.deadline-now+999)/1000).coerceAtLeast(0).toInt())
+        val updated = if (s.deadline > 0) s.copy(deadline = 0, remaining = remainingSeconds(s.deadline, now))
             else s.copy(deadline = now + s.remaining * 1000L)
         save(v.copy(session = updated))
+        if (s.deadline > 0 && updated.remaining == 0) playCompletionTone()
     }
     fun extraRest() {
         val v = mutable.value
         val s = v.session ?: return
         val step = program.steps(program.days[s.day])[s.step]
         if (!step.title.startsWith("Отдых")) return
-        save(v.copy(session = s.copy(remaining = s.remaining + 30, deadline = if (s.deadline > 0) s.deadline + 30000 else 0)))
+        val now = SystemClock.elapsedRealtime()
+        val running = s.deadline > now
+        val left = if (s.deadline > 0) remainingSeconds(s.deadline, now) else s.remaining
+        save(v.copy(session = s.copy(remaining = left + 30, deadline = if (running) s.deadline + 30000L else 0L)))
+        if (s.deadline > 0 && !running) playCompletionTone()
     }
     fun next(skipOptional: Boolean = false) {
         val v = mutable.value

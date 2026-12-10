@@ -248,7 +248,14 @@ class MainActivity : ComponentActivity() {
     OutlinedButton(onClick={reset=true},modifier=Modifier.fillMaxWidth()){Text("Сбросить прогресс")}
     Text("Правила безопасности",fontWeight=FontWeight.Bold)
     m.program.rules.forEach { Text("• $it") }
-    Text("Версия 0.1.2 · офлайн · без рекламы")
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            Column(Modifier.weight(1f)) {
+                Text("Звук таймера", style = MaterialTheme.typography.titleMedium)
+                Text("Сигнал в конце отсчёта", style = MaterialTheme.typography.bodySmall)
+            }
+            Switch(checked = v.soundEnabled, onCheckedChange = m::setSoundEnabled)
+        }
+        Text("Версия 0.1.3 · офлайн · без рекламы")
     if(reset) AlertDialog(onDismissRequest={reset=false},title={Text("Сбросить прогресс?")},text={Text("Все локальные отметки будут удалены.")},confirmButton={TextButton(onClick={m.reset();reset=false}){Text("Сбросить")}},dismissButton={TextButton(onClick={reset=false}){Text("Отмена")}})
     if(chooseDate) AlertDialog(onDismissRequest={chooseDate=false},title={Text("Изменить дату?")},text={Text("Новая дата пересчитает календарь и сбросит отметки.")},confirmButton={TextButton(onClick={
         chooseDate=false
