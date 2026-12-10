@@ -1,0 +1,953 @@
+{
+  "schema_version": 1,
+  "title": "Мирослав — 8 недель тренировок",
+  "language": "ru",
+  "start_date": "2026-12-10",
+  "end_date": "2027-02-03",
+  "goal": "Сила, координация, выносливость и удовольствие от движения.",
+  "equipment": "Собственный вес, свободное место и стена; устойчивая высокая опора по готовности.",
+  "rest_between_exercises_seconds": [
+    30,
+    60
+  ],
+  "rest_between_sets_seconds": [
+    60,
+    90
+  ],
+  "warmup": [
+    {
+      "exercise_id": "march",
+      "amount": 60,
+      "unit": "seconds",
+      "per_side": false
+    },
+    {
+      "exercise_id": "arm_circles",
+      "amount": 10,
+      "unit": "reps",
+      "per_side": false
+    },
+    {
+      "exercise_id": "trunk_turn",
+      "amount": 10,
+      "unit": "reps",
+      "per_side": false
+    },
+    {
+      "exercise_id": "side_bend",
+      "amount": 10,
+      "unit": "reps",
+      "per_side": false
+    },
+    {
+      "exercise_id": "squat",
+      "amount": 5,
+      "unit": "reps",
+      "per_side": false
+    }
+  ],
+  "cardio_exercises": [
+    {
+      "exercise_id": "march",
+      "amount": 30,
+      "unit": "seconds",
+      "per_side": false
+    },
+    {
+      "exercise_id": "jumping_jack",
+      "amount": 5,
+      "unit": "reps",
+      "per_side": false,
+      "max_amount": 10
+    },
+    {
+      "exercise_id": "cross_knee",
+      "amount": 5,
+      "unit": "reps",
+      "per_side": true
+    },
+    {
+      "exercise_id": "shadow_box",
+      "amount": 30,
+      "unit": "seconds",
+      "per_side": false
+    },
+    {
+      "exercise_id": "calf_raise",
+      "amount": 10,
+      "unit": "reps",
+      "per_side": false
+    }
+  ],
+  "cooldown": "2–3 минуты спокойной ходьбы и мягких движений.",
+  "rules": [
+    "Увеличивать нагрузку только при лёгком выполнении предыдущего уровня с хорошей техникой.",
+    "Не тренироваться до изнеможения, не задерживать дыхание.",
+    "При боли, головокружении или плохом самочувствии прекратить занятие.",
+    "Первые занятия под присмотром взрослого; при противопоказаниях согласовать с врачом.",
+    "Сон 9–12 часов для ребёнка школьного возраста, полноценное питание и вода.",
+    "Пропуск не нужно компенсировать двойной нагрузкой. При необходимости повторить неделю.",
+    "Длительность ориентировочная, не обязательная цель. Кардио лёгкое, в разговорном темпе."
+  ],
+  "exercise_library": {
+    "wall_pushup": {
+      "id": "wall_pushup",
+      "name": "Отжимания от стены",
+      "illustration": "assets/exercises/wall_pushup.png",
+      "starting_position": "Встань лицом к стене, ладони на уровне груди, чуть шире плеч.",
+      "execution": "Согни локти, приблизь грудь к стене, затем плавно выпрямись. Выдыхай при отталкивании.",
+      "technique_and_safety": "Держи корпус прямо, не прогибай поясницу. Если легко, отойди чуть дальше. Только после освоения техники можно использовать устойчивую высокую опору."
+    },
+    "squat": {
+      "id": "squat",
+      "name": "Приседания",
+      "illustration": "assets/exercises/squat.png",
+      "starting_position": "Стопы примерно на ширине плеч, носки слегка наружу, руки перед собой.",
+      "execution": "Отведи таз назад, согни колени до удобной глубины, затем встань.",
+      "technique_and_safety": "Пятки на полу, колени направлены вслед за носками. Не спеши и не приседай через боль."
+    },
+    "plank": {
+      "id": "plank",
+      "name": "Планка",
+      "illustration": "assets/exercises/plank.png",
+      "starting_position": "Локти под плечами, опора на предплечья и носки или колени для облегчения.",
+      "execution": "Удерживай корпус ровным, дыши спокойно. Опустись, как только техника ухудшается.",
+      "technique_and_safety": "Не прогибай поясницу и не поднимай таз слишком высоко. Не задерживай дыхание."
+    },
+    "bridge": {
+      "id": "bridge",
+      "name": "Ягодичный мостик",
+      "illustration": "assets/exercises/bridge.png",
+      "starting_position": "Ляг на спину, согни колени, стопы на полу, руки вдоль тела.",
+      "execution": "Подними таз до комфортной прямой линии плечи–таз–колени, затем медленно опусти.",
+      "technique_and_safety": "Не отталкивайся шеей, не переразгибай поясницу."
+    },
+    "bird_dog": {
+      "id": "bird_dog",
+      "name": "Рука и противоположная нога",
+      "illustration": "assets/exercises/bird_dog.png",
+      "starting_position": "Встань на четвереньки: ладони под плечами, колени под тазом.",
+      "execution": "Вытяни правую руку и левую ногу, вернись; затем левую руку и правую ногу.",
+      "technique_and_safety": "Таз ровный, спина нейтральная. Можно сначала поднимать только руку или ногу. Повторы указаны на каждую сторону."
+    },
+    "march": {
+      "id": "march",
+      "name": "Ходьба на месте с подъёмом коленей",
+      "illustration": "assets/exercises/march.png",
+      "starting_position": "Встань прямо, стопы на ширине таза.",
+      "execution": "Шагай на месте, поочерёдно поднимай колени до удобной высоты, двигай руками.",
+      "technique_and_safety": "Не подпрыгивай, держи разговорный темп, сохраняй равновесие."
+    },
+    "jumping_jack": {
+      "id": "jumping_jack",
+      "name": "Прыжки с разведением рук и ног",
+      "illustration": "assets/exercises/jumping_jack.png",
+      "starting_position": "Встань прямо, руки вдоль тела, ноги вместе.",
+      "execution": "Небольшим прыжком разведи ноги и подними руки, вернись в исходное положение.",
+      "technique_and_safety": "Приземляйся мягко. Более лёгкий вариант: поочерёдные шаги в стороны с подъёмом рук, без прыжков."
+    },
+    "cross_knee": {
+      "id": "cross_knee",
+      "name": "Локоть к противоположному колену",
+      "illustration": "assets/exercises/cross_knee.png",
+      "starting_position": "Встань прямо, руки свободно согнуты.",
+      "execution": "Подними колено и направь к нему противоположный локоть, затем поменяй сторону.",
+      "technique_and_safety": "Не тяни шею руками и не скручивай корпус резко. Касаться необязательно."
+    },
+    "shadow_box": {
+      "id": "shadow_box",
+      "name": "Бой с тенью",
+      "illustration": "assets/exercises/shadow_box.png",
+      "starting_position": "Встань устойчиво, колени слегка согнуты, кулаки у груди.",
+      "execution": "Поочерёдно выполняй лёгкие движения руками вперёд, возвращай их обратно.",
+      "technique_and_safety": "Не бей по предметам, не выпрямляй локти резко. Дыши спокойно; вокруг должно быть свободное место."
+    },
+    "calf_raise": {
+      "id": "calf_raise",
+      "name": "Подъём на носки",
+      "illustration": "assets/exercises/calf_raise.png",
+      "starting_position": "Встань прямо, при необходимости придерживайся стены.",
+      "execution": "Медленно поднимись на носки и плавно опусти пятки.",
+      "technique_and_safety": "Не раскачивайся, не пружинь, держи равновесие."
+    },
+    "arm_circles": {
+      "id": "arm_circles",
+      "name": "Вращение руками",
+      "illustration": "assets/exercises/arm_circles.png",
+      "starting_position": "Встань прямо, руки свободно разведены.",
+      "execution": "Выполни небольшие плавные круги руками в комфортном диапазоне.",
+      "technique_and_safety": "Не делай резких махов."
+    },
+    "trunk_turn": {
+      "id": "trunk_turn",
+      "name": "Повороты туловища",
+      "illustration": "assets/exercises/trunk_turn.png",
+      "starting_position": "Встань устойчиво, руки на поясе или согнуты.",
+      "execution": "Плавно поверни корпус вправо и влево, без усилия.",
+      "technique_and_safety": "Не выполняй резкие скручивания."
+    },
+    "side_bend": {
+      "id": "side_bend",
+      "name": "Наклоны в стороны",
+      "illustration": "assets/exercises/side_bend.png",
+      "starting_position": "Встань прямо, стопы на ширине плеч.",
+      "execution": "Плавно наклонись вправо и влево в удобном диапазоне.",
+      "technique_and_safety": "Не пружинь и не наклоняйся через боль."
+    }
+  },
+  "weeks": [
+    {
+      "week": 1,
+      "start_date": "2026-12-10",
+      "end_date": "2026-12-16",
+      "poster": "assets/weeks/week_01.png",
+      "strength_sets": 1,
+      "strength_duration_minutes": [
+        10,
+        15
+      ],
+      "strength_exercises": [
+        {
+          "exercise_id": "wall_pushup",
+          "amount": 5,
+          "unit": "reps",
+          "per_side": false
+        },
+        {
+          "exercise_id": "squat",
+          "amount": 8,
+          "unit": "reps",
+          "per_side": false
+        },
+        {
+          "exercise_id": "plank",
+          "amount": 10,
+          "unit": "seconds",
+          "per_side": false
+        },
+        {
+          "exercise_id": "bridge",
+          "amount": 8,
+          "unit": "reps",
+          "per_side": false
+        },
+        {
+          "exercise_id": "bird_dog",
+          "amount": 4,
+          "unit": "reps",
+          "per_side": true
+        },
+        {
+          "exercise_id": "march",
+          "amount": 30,
+          "unit": "seconds",
+          "per_side": false
+        }
+      ],
+      "cardio_rounds": 1,
+      "days": [
+        {
+          "date": "2026-12-10",
+          "weekday": "Чт",
+          "type": "strength",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2026-12-11",
+          "weekday": "Пт",
+          "type": "active",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2026-12-12",
+          "weekday": "Сб",
+          "type": "cardio",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2026-12-13",
+          "weekday": "Вс",
+          "type": "rest",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2026-12-14",
+          "weekday": "Пн",
+          "type": "strength",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2026-12-15",
+          "weekday": "Вт",
+          "type": "active",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2026-12-16",
+          "weekday": "Ср",
+          "type": "strength",
+          "initial_status": "planned"
+        }
+      ]
+    },
+    {
+      "week": 2,
+      "start_date": "2026-12-17",
+      "end_date": "2026-12-23",
+      "poster": "assets/weeks/week_02.png",
+      "strength_sets": 1,
+      "strength_duration_minutes": [
+        10,
+        15
+      ],
+      "strength_exercises": [
+        {
+          "exercise_id": "wall_pushup",
+          "amount": 6,
+          "unit": "reps",
+          "per_side": false
+        },
+        {
+          "exercise_id": "squat",
+          "amount": 10,
+          "unit": "reps",
+          "per_side": false
+        },
+        {
+          "exercise_id": "plank",
+          "amount": 12,
+          "unit": "seconds",
+          "per_side": false
+        },
+        {
+          "exercise_id": "bridge",
+          "amount": 10,
+          "unit": "reps",
+          "per_side": false
+        },
+        {
+          "exercise_id": "bird_dog",
+          "amount": 4,
+          "unit": "reps",
+          "per_side": true
+        },
+        {
+          "exercise_id": "march",
+          "amount": 30,
+          "unit": "seconds",
+          "per_side": false
+        }
+      ],
+      "cardio_rounds": 1,
+      "days": [
+        {
+          "date": "2026-12-17",
+          "weekday": "Чт",
+          "type": "rest",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2026-12-18",
+          "weekday": "Пт",
+          "type": "strength",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2026-12-19",
+          "weekday": "Сб",
+          "type": "cardio",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2026-12-20",
+          "weekday": "Вс",
+          "type": "active",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2026-12-21",
+          "weekday": "Пн",
+          "type": "strength",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2026-12-22",
+          "weekday": "Вт",
+          "type": "active",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2026-12-23",
+          "weekday": "Ср",
+          "type": "strength",
+          "initial_status": "planned"
+        }
+      ]
+    },
+    {
+      "week": 3,
+      "start_date": "2026-12-24",
+      "end_date": "2026-12-30",
+      "poster": "assets/weeks/week_03.png",
+      "strength_sets": 1,
+      "strength_duration_minutes": [
+        15,
+        20
+      ],
+      "strength_exercises": [
+        {
+          "exercise_id": "wall_pushup",
+          "amount": 8,
+          "unit": "reps",
+          "per_side": false
+        },
+        {
+          "exercise_id": "squat",
+          "amount": 12,
+          "unit": "reps",
+          "per_side": false
+        },
+        {
+          "exercise_id": "plank",
+          "amount": 15,
+          "unit": "seconds",
+          "per_side": false
+        },
+        {
+          "exercise_id": "bridge",
+          "amount": 12,
+          "unit": "reps",
+          "per_side": false
+        },
+        {
+          "exercise_id": "bird_dog",
+          "amount": 5,
+          "unit": "reps",
+          "per_side": true
+        },
+        {
+          "exercise_id": "march",
+          "amount": 40,
+          "unit": "seconds",
+          "per_side": false
+        }
+      ],
+      "cardio_rounds": 2,
+      "days": [
+        {
+          "date": "2026-12-24",
+          "weekday": "Чт",
+          "type": "rest",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2026-12-25",
+          "weekday": "Пт",
+          "type": "strength",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2026-12-26",
+          "weekday": "Сб",
+          "type": "cardio",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2026-12-27",
+          "weekday": "Вс",
+          "type": "active",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2026-12-28",
+          "weekday": "Пн",
+          "type": "strength",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2026-12-29",
+          "weekday": "Вт",
+          "type": "active",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2026-12-30",
+          "weekday": "Ср",
+          "type": "strength",
+          "initial_status": "planned"
+        }
+      ]
+    },
+    {
+      "week": 4,
+      "start_date": "2026-12-31",
+      "end_date": "2027-01-06",
+      "poster": "assets/weeks/week_04.png",
+      "strength_sets": 1,
+      "strength_duration_minutes": [
+        15,
+        20
+      ],
+      "strength_exercises": [
+        {
+          "exercise_id": "wall_pushup",
+          "amount": 10,
+          "unit": "reps",
+          "per_side": false
+        },
+        {
+          "exercise_id": "squat",
+          "amount": 12,
+          "unit": "reps",
+          "per_side": false
+        },
+        {
+          "exercise_id": "plank",
+          "amount": 20,
+          "unit": "seconds",
+          "per_side": false
+        },
+        {
+          "exercise_id": "bridge",
+          "amount": 12,
+          "unit": "reps",
+          "per_side": false
+        },
+        {
+          "exercise_id": "bird_dog",
+          "amount": 5,
+          "unit": "reps",
+          "per_side": true
+        },
+        {
+          "exercise_id": "march",
+          "amount": 40,
+          "unit": "seconds",
+          "per_side": false
+        }
+      ],
+      "cardio_rounds": 2,
+      "days": [
+        {
+          "date": "2026-12-31",
+          "weekday": "Чт",
+          "type": "rest",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2027-01-01",
+          "weekday": "Пт",
+          "type": "strength",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2027-01-02",
+          "weekday": "Сб",
+          "type": "cardio",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2027-01-03",
+          "weekday": "Вс",
+          "type": "active",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2027-01-04",
+          "weekday": "Пн",
+          "type": "strength",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2027-01-05",
+          "weekday": "Вт",
+          "type": "active",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2027-01-06",
+          "weekday": "Ср",
+          "type": "strength",
+          "initial_status": "planned"
+        }
+      ]
+    },
+    {
+      "week": 5,
+      "start_date": "2027-01-07",
+      "end_date": "2027-01-13",
+      "poster": "assets/weeks/week_05.png",
+      "strength_sets": 2,
+      "strength_duration_minutes": [
+        20,
+        25
+      ],
+      "strength_exercises": [
+        {
+          "exercise_id": "wall_pushup",
+          "amount": 6,
+          "unit": "reps",
+          "per_side": false
+        },
+        {
+          "exercise_id": "squat",
+          "amount": 8,
+          "unit": "reps",
+          "per_side": false
+        },
+        {
+          "exercise_id": "plank",
+          "amount": 15,
+          "unit": "seconds",
+          "per_side": false
+        },
+        {
+          "exercise_id": "bridge",
+          "amount": 8,
+          "unit": "reps",
+          "per_side": false
+        },
+        {
+          "exercise_id": "bird_dog",
+          "amount": 6,
+          "unit": "reps",
+          "per_side": true
+        },
+        {
+          "exercise_id": "march",
+          "amount": 30,
+          "unit": "seconds",
+          "per_side": false
+        }
+      ],
+      "cardio_rounds": 2,
+      "days": [
+        {
+          "date": "2027-01-07",
+          "weekday": "Чт",
+          "type": "rest",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2027-01-08",
+          "weekday": "Пт",
+          "type": "strength",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2027-01-09",
+          "weekday": "Сб",
+          "type": "cardio",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2027-01-10",
+          "weekday": "Вс",
+          "type": "active",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2027-01-11",
+          "weekday": "Пн",
+          "type": "strength",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2027-01-12",
+          "weekday": "Вт",
+          "type": "active",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2027-01-13",
+          "weekday": "Ср",
+          "type": "strength",
+          "initial_status": "planned"
+        }
+      ]
+    },
+    {
+      "week": 6,
+      "start_date": "2027-01-14",
+      "end_date": "2027-01-20",
+      "poster": "assets/weeks/week_06.png",
+      "strength_sets": 2,
+      "strength_duration_minutes": [
+        20,
+        25
+      ],
+      "strength_exercises": [
+        {
+          "exercise_id": "wall_pushup",
+          "amount": 8,
+          "unit": "reps",
+          "per_side": false
+        },
+        {
+          "exercise_id": "squat",
+          "amount": 10,
+          "unit": "reps",
+          "per_side": false
+        },
+        {
+          "exercise_id": "plank",
+          "amount": 20,
+          "unit": "seconds",
+          "per_side": false
+        },
+        {
+          "exercise_id": "bridge",
+          "amount": 10,
+          "unit": "reps",
+          "per_side": false
+        },
+        {
+          "exercise_id": "bird_dog",
+          "amount": 6,
+          "unit": "reps",
+          "per_side": true
+        },
+        {
+          "exercise_id": "march",
+          "amount": 40,
+          "unit": "seconds",
+          "per_side": false
+        }
+      ],
+      "cardio_rounds": 2,
+      "days": [
+        {
+          "date": "2027-01-14",
+          "weekday": "Чт",
+          "type": "rest",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2027-01-15",
+          "weekday": "Пт",
+          "type": "strength",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2027-01-16",
+          "weekday": "Сб",
+          "type": "cardio",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2027-01-17",
+          "weekday": "Вс",
+          "type": "active",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2027-01-18",
+          "weekday": "Пн",
+          "type": "strength",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2027-01-19",
+          "weekday": "Вт",
+          "type": "active",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2027-01-20",
+          "weekday": "Ср",
+          "type": "strength",
+          "initial_status": "planned"
+        }
+      ]
+    },
+    {
+      "week": 7,
+      "start_date": "2027-01-21",
+      "end_date": "2027-01-27",
+      "poster": "assets/weeks/week_07.png",
+      "strength_sets": 2,
+      "strength_duration_minutes": [
+        25,
+        30
+      ],
+      "strength_exercises": [
+        {
+          "exercise_id": "wall_pushup",
+          "amount": 10,
+          "unit": "reps",
+          "per_side": false
+        },
+        {
+          "exercise_id": "squat",
+          "amount": 12,
+          "unit": "reps",
+          "per_side": false
+        },
+        {
+          "exercise_id": "plank",
+          "amount": 25,
+          "unit": "seconds",
+          "per_side": false
+        },
+        {
+          "exercise_id": "bridge",
+          "amount": 12,
+          "unit": "reps",
+          "per_side": false
+        },
+        {
+          "exercise_id": "bird_dog",
+          "amount": 7,
+          "unit": "reps",
+          "per_side": true
+        },
+        {
+          "exercise_id": "march",
+          "amount": 45,
+          "unit": "seconds",
+          "per_side": false
+        }
+      ],
+      "cardio_rounds": 3,
+      "days": [
+        {
+          "date": "2027-01-21",
+          "weekday": "Чт",
+          "type": "rest",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2027-01-22",
+          "weekday": "Пт",
+          "type": "strength",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2027-01-23",
+          "weekday": "Сб",
+          "type": "cardio",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2027-01-24",
+          "weekday": "Вс",
+          "type": "active",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2027-01-25",
+          "weekday": "Пн",
+          "type": "strength",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2027-01-26",
+          "weekday": "Вт",
+          "type": "active",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2027-01-27",
+          "weekday": "Ср",
+          "type": "strength",
+          "initial_status": "planned"
+        }
+      ]
+    },
+    {
+      "week": 8,
+      "start_date": "2027-01-28",
+      "end_date": "2027-02-03",
+      "poster": "assets/weeks/week_08.png",
+      "strength_sets": 2,
+      "strength_duration_minutes": [
+        25,
+        30
+      ],
+      "strength_exercises": [
+        {
+          "exercise_id": "wall_pushup",
+          "amount": 12,
+          "unit": "reps",
+          "per_side": false
+        },
+        {
+          "exercise_id": "squat",
+          "amount": 15,
+          "unit": "reps",
+          "per_side": false
+        },
+        {
+          "exercise_id": "plank",
+          "amount": 30,
+          "unit": "seconds",
+          "per_side": false
+        },
+        {
+          "exercise_id": "bridge",
+          "amount": 15,
+          "unit": "reps",
+          "per_side": false
+        },
+        {
+          "exercise_id": "bird_dog",
+          "amount": 8,
+          "unit": "reps",
+          "per_side": true
+        },
+        {
+          "exercise_id": "march",
+          "amount": 60,
+          "unit": "seconds",
+          "per_side": false
+        }
+      ],
+      "cardio_rounds": 3,
+      "days": [
+        {
+          "date": "2027-01-28",
+          "weekday": "Чт",
+          "type": "rest",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2027-01-29",
+          "weekday": "Пт",
+          "type": "strength",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2027-01-30",
+          "weekday": "Сб",
+          "type": "cardio",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2027-01-31",
+          "weekday": "Вс",
+          "type": "active",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2027-02-01",
+          "weekday": "Пн",
+          "type": "strength",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2027-02-02",
+          "weekday": "Вт",
+          "type": "active",
+          "initial_status": "planned"
+        },
+        {
+          "date": "2027-02-03",
+          "weekday": "Ср",
+          "type": "strength",
+          "initial_status": "planned"
+        }
+      ]
+    }
+  ],
+  "initial_progress": []
+}
