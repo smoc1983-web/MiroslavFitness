@@ -10,8 +10,26 @@ android {
         applicationId = "com.miroslavfitness.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 5
-        versionName = "0.1.4"
+        versionCode = 6
+        versionName = "0.1.5"
+    }
+    val releaseStore = System.getenv("MIROSLAV_KEYSTORE_FILE")
+    val releasePassword = System.getenv("MIROSLAV_KEYSTORE_PASSWORD")
+    signingConfigs {
+        if (!releaseStore.isNullOrBlank() && !releasePassword.isNullOrBlank()) {
+            create("production") {
+                storeFile = file(releaseStore)
+                storeType = "PKCS12"
+                storePassword = releasePassword
+                keyAlias = "miroslav-release"
+                keyPassword = releasePassword
+            }
+        }
+    }
+    buildTypes {
+        getByName("release") {
+            signingConfigs.findByName("production")?.let { signingConfig = it }
+        }
     }
     buildFeatures { compose = true }
     compileOptions {
@@ -31,6 +49,7 @@ tasks.named("preBuild") { dependsOn(syncWorkoutAssets) }
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
     implementation("androidx.activity:activity-compose:1.9.3")
+    implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")

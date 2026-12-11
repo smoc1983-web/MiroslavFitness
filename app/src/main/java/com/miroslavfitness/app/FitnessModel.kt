@@ -11,6 +11,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import org.json.JSONObject
+import org.json.JSONArray
 
 data class Session(val day: Int, val step: Int = 0, val remaining: Int = 0, val deadline: Long = 0L)
 data class FitnessState(val start: LocalDate, val completed: Set<Int> = emptySet(), val session: Session? = null, val dark: Boolean = false, val soundEnabled: Boolean = true)
@@ -104,6 +106,24 @@ class FitnessModel(app: Application) : AndroidViewModel(app) {
         if (skipOptional) while (next < steps.size && steps[next].optional) next++
         if (next >= steps.size) save(v.copy(completed = v.completed + s.day, session = null))
         else save(v.copy(session = s.copy(step = next, remaining = steps[next].seconds, deadline = 0)))
+    }
+    fun exportProgress(): String {
+        val v = mutable.value
+        return JSONObject().put("schema",1).put("package","com.miroslavfitness.app")
+            .put("start",v.start.toString()).put("completed",JSONArray(v.completed.sorted()))
+            .put("dark",v.dark).put("soundEnabled",v.soundEnabled).toString(2)
+    }
+    fun importProgress(raw: String) {
+        require(mutable.value.session == null) { "Сначала заверши занятие." }
+        val o = JSONObject(raw)
+        require(o.getInt("schema") == 1 && o.getString("package") == "com.miroslavfitness.app") { "Неизвестный формат копии." }
+        val start = LocalDate.parse(o.getString("start"))
+        require(start.year in 1900..2200)
+        val a = o.getJSONArray("completed")
+        require(a.length() <= 32)
+        val completed = (0 until a.length()).map { a.getInt(it) }.toSet()
+        require(completed.all { it in program.days.indices && program.days[it].type in listOf("strength","cardio") }) { "Некорректные отметки." }
+        save(FitnessState(start,completed,null,o.getBoolean("dark"),o.getBoolean("soundEnabled")))
     }
     fun stop() = save(mutable.value.copy(session = null))
     fun reset() = save(mutable.value.copy(completed = emptySet(), session = null))
