@@ -48,11 +48,13 @@ class FitnessModel(app: Application) : AndroidViewModel(app) {
         }
     }
     private fun save(v: FitnessState) {
+        val previous = mutable.value
         mutable.value = v
         val s = v.session
         prefs.edit().putString("start", v.start.toString()).putStringSet("completed", v.completed.map { it.toString() }.toSet())
             .putBoolean("dark", v.dark).putBoolean("sound_enabled", v.soundEnabled).putInt("day", s?.day ?: -1).putInt("step", s?.step ?: 0)
             .putInt("remaining", s?.remaining ?: 0).apply()
+        if (previous.start != v.start || previous.completed != v.completed) WorkoutReminders.progressChanged(getApplication<Application>())
     }
     fun setStart(date: LocalDate) { if (mutable.value.session == null) save(mutable.value.copy(start = date, completed = emptySet())) }
     fun setDark(dark: Boolean) = save(mutable.value.copy(dark = dark))
@@ -111,7 +113,9 @@ class FitnessModel(app: Application) : AndroidViewModel(app) {
         val v = mutable.value
         return JSONObject().put("schema",1).put("package","com.miroslavfitness.app")
             .put("start",v.start.toString()).put("completed",JSONArray(v.completed.sorted()))
-            .put("dark",v.dark).put("soundEnabled",v.soundEnabled).toString(2)
+            .put("dark",v.dark).put("soundEnabled",v.soundEnabled)
+            .put("remindersEnabled",WorkoutReminders.settings(getApplication<Application>()).enabled)
+            .put("reminderTime",WorkoutReminders.settings(getApplication<Application>()).time.toString()).toString(2)
     }
     fun importProgress(raw: String) {
         require(mutable.value.session == null) { "Сначала заверши занятие." }
@@ -123,7 +127,9 @@ class FitnessModel(app: Application) : AndroidViewModel(app) {
         require(a.length() <= 32)
         val completed = (0 until a.length()).map { a.getInt(it) }.toSet()
         require(completed.all { it in program.days.indices && program.days[it].type in listOf("strength","cardio") }) { "Некорректные отметки." }
+        val reminderTime = if(o.has("reminderTime")) java.time.LocalTime.parse(o.getString("reminderTime")) else null
         save(FitnessState(start,completed,null,o.getBoolean("dark"),o.getBoolean("soundEnabled")))
+        if(reminderTime != null) WorkoutReminders.set(getApplication<Application>(),o.optBoolean("remindersEnabled",false),reminderTime)
     }
     fun stop() = save(mutable.value.copy(session = null))
     fun reset() = save(mutable.value.copy(completed = emptySet(), session = null))

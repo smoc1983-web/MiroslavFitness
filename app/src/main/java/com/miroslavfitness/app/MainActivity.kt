@@ -45,6 +45,10 @@ class MainActivity : ComponentActivity() {
         val model = ViewModelProvider(this)[FitnessModel::class.java]
         setContent { FitnessApp(model) }
     }
+    override fun onResume() {
+        super.onResume()
+        WorkoutReminders.refresh(this)
+    }
 }
 @Composable private fun FitnessApp(m: FitnessModel) {
     val v by m.state.collectAsStateWithLifecycle()
@@ -246,9 +250,10 @@ class MainActivity : ComponentActivity() {
             }
             Switch(checked = v.soundEnabled, onCheckedChange = m::setSoundEnabled)
         }
+        ReminderPanel()
         BackupPanel(m)
         UpdatePanel()
-        Text("Версия 0.1.6 · тренировки офлайн · без рекламы")
+        Text("Версия 0.1.7 · тренировки офлайн · без рекламы")
     if(reset) AlertDialog(onDismissRequest={reset=false},title={Text("Сбросить прогресс?")},text={Text("Все локальные отметки будут удалены.")},confirmButton={TextButton(onClick={m.reset();reset=false}){Text("Сбросить")}},dismissButton={TextButton(onClick={reset=false}){Text("Отмена")}})
     if(chooseDate) AlertDialog(onDismissRequest={chooseDate=false},title={Text("Изменить дату?")},text={Text("Новая дата пересчитает календарь и сбросит отметки.")},confirmButton={TextButton(onClick={
         chooseDate=false
