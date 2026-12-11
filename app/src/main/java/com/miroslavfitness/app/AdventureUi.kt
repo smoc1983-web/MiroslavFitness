@@ -7,16 +7,26 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
-@Composable internal fun AdventureChoice(day: Day, gentleRecommended: Boolean, onClose: () -> Unit, onStart: (Boolean) -> Unit) {
+@Composable internal fun AdventureChoice(day: Day, gentleRecommended: Boolean, onClose: () -> Unit, onStart: (Boolean,Int) -> Unit) {
+    var level by remember(day.index) { mutableIntStateOf(day.week) }
     AlertDialog(onDismissRequest=onClose,title={Text(adventureNames[day.week-1])},
         text={
             Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
                 Text("Как хочется заниматься сегодня?")
                 if(gentleRecommended) Text("В прошлый раз было тяжело. Можно выбрать лёгкий режим или отдохнуть.")
-                Button(onClick={onStart(true)},modifier=Modifier.fillMaxWidth()) {Text("Легко · один круг")}
-                Text("Меньше повторений, больше отдыха. "+adventureMinutes(day.week,true),style=MaterialTheme.typography.bodySmall)
-                OutlinedButton(onClick={onStart(false)},modifier=Modifier.fillMaxWidth()) {Text("Обычный режим")}
-                Text(adventureMinutes(day.week,false)+". Дополнительные круги необязательны.",style=MaterialTheme.typography.bodySmall)
+                if(day.week > 1) {
+                    Text("Уровень: $level из ${day.week}. Можно повторить знакомую нагрузку.")
+                    Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick={level--},enabled=level>1){Text("‹")}
+                        Text(adventureNames[level-1],modifier=Modifier.weight(1f).padding(top=12.dp))
+                        OutlinedButton(onClick={level++},enabled=level<day.week){Text("›")}
+                    }
+                    if(level < day.week) Text("Повтор не добавляет тренировку в календарь.",style=MaterialTheme.typography.bodySmall)
+                }
+                Button(onClick={onStart(true,level)},modifier=Modifier.fillMaxWidth()) {Text("Легко · один круг")}
+                Text("Меньше повторений, больше отдыха. "+adventureMinutes(level,true),style=MaterialTheme.typography.bodySmall)
+                OutlinedButton(onClick={onStart(false,level)},modifier=Modifier.fillMaxWidth()) {Text("Обычный режим")}
+                Text(adventureMinutes(level,false)+". Дополнительные круги необязательны.",style=MaterialTheme.typography.bodySmall)
                 Text("Это ориентиры, не нормативы. Не спеши и остановись, если плохо себя чувствуешь.",style=MaterialTheme.typography.bodySmall)
             }
         },confirmButton={TextButton(onClick=onClose){Text("Сегодня отдохну")}})

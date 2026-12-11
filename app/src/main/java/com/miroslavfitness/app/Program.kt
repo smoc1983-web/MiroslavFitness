@@ -17,12 +17,20 @@ data class Program(val defaultStart: LocalDate, val days: List<Day>, val weeks: 
     val exercises: Map<String, Exercise>, val warmup: List<Dose>, val cardio: List<Dose>,
     val cooldown: String, val rules: List<String>) {
     fun date(start: LocalDate, index: Int): LocalDate = start.plusDays(index.toLong())
-    fun steps(day: Day, gentle: Boolean = false): List<Step> {
+    fun steps(day: Day, gentle: Boolean = false, level: Int = day.week): List<Step> {
         require(day.type == "strength" || day.type == "cardio")
         val week = weeks[day.week - 1]
+        val repeated = weeks[level.coerceIn(1, day.week) - 1]
         val planned = if (day.type == "strength") week.doses else cardio
-        val doses = if (gentle) planned.map { gentleDose(it) } else planned
-        val sets = if (gentle) 1 else if (day.type == "strength") week.sets else week.rounds
+        val previous = repeated.doses.associateBy { it.id }
+        val adjusted = if (day.type == "strength" && repeated.number < week.number) planned.map { dose ->
+            val old = previous[dose.id]
+            if (old != null && old.unit == dose.unit && old.perSide == dose.perSide)
+                dose.copy(amount = minOf(dose.amount, old.amount), max = null)
+            else dose
+        } else planned
+        val doses = if (gentle) adjusted.map { gentleDose(it) } else adjusted
+        val sets = if (gentle) 1 else if (day.type == "strength") minOf(week.sets, repeated.sets) else minOf(week.rounds, repeated.rounds)
         return buildList {
             add(Step("Разминка", detail = "Начни спокойно. Дыши свободно."))
             warmup.forEach { add(Step("Разминка", it, if (it.unit == "seconds") it.amount else 0)) }

@@ -40,14 +40,20 @@ private val blue = Color(0xFF155AA1)
 private val yellow = Color(0xFFFFDC62)
 private val format = DateTimeFormatter.ofPattern("EEE, dd.MM", Locale.forLanguageTag("ru"))
 class MainActivity : ComponentActivity() {
+    private lateinit var model: FitnessModel
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val model = ViewModelProvider(this)[FitnessModel::class.java]
+        model = ViewModelProvider(this)[FitnessModel::class.java]
         setContent { FitnessApp(model) }
     }
     override fun onResume() {
         super.onResume()
         WorkoutReminders.refresh(this)
+        model.setForeground(true)
+    }
+    override fun onPause() {
+        model.setForeground(false)
+        super.onPause()
     }
 }
 @Composable private fun FitnessApp(m: FitnessModel) {
@@ -146,9 +152,9 @@ class MainActivity : ComponentActivity() {
             } else Text(if(d.type=="active") "Подвижные игры или прогулка по самочувствию." else "Восстановление. Спокойная активность по желанию.")
         }
     }
-    if(choose) AdventureChoice(d, recommendGentle(v.completed,v.feedback), onClose={choose=false}, onStart={gentle ->
+    if(choose) AdventureChoice(d, recommendGentle(v.completed,v.feedback), onClose={choose=false}, onStart={gentle,level ->
         choose=false
-        m.begin(d,gentle)
+        m.begin(d,gentle,level)
     })
 }
 @Composable private fun Home(m: FitnessModel,v: FitnessState) {
@@ -185,9 +191,9 @@ class MainActivity : ComponentActivity() {
 }
 @Composable private fun SessionScreen(m: FitnessModel,v: FitnessState) {
     val s=v.session ?: return
-    val steps=m.program.steps(m.program.days[s.day], s.gentle)
+    val steps=m.program.steps(m.program.days[s.day], s.gentle,s.level)
     val step=steps[s.step]
-    Hero(step.title,"Шаг ${s.step+1} из ${steps.size}" + if(s.gentle) " · лёгкий режим" else "")
+    Hero(step.title,"Шаг ${s.step+1} из ${steps.size}" + (if(s.gentle) " · лёгкий режим" else "") + (if(s.level < m.program.days[s.day].week) " · уровень ${s.level}" else ""))
     LinearProgressIndicator(progress={(s.step+1f)/steps.size},modifier=Modifier.fillMaxWidth())
     if(step.dose!=null) {
         val d=step.dose
@@ -204,7 +210,7 @@ class MainActivity : ComponentActivity() {
 }
 @Composable private fun SessionControls(m: FitnessModel,v: FitnessState) {
     val s=v.session ?: return
-    val steps=m.program.steps(m.program.days[s.day], s.gentle)
+    val steps=m.program.steps(m.program.days[s.day], s.gentle,s.level)
     val step=steps[s.step]
     var confirm by remember { mutableStateOf(false) }
     Surface(shadowElevation=6.dp, tonalElevation=3.dp) {
@@ -245,6 +251,7 @@ class MainActivity : ComponentActivity() {
             Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
                 Text("✓ ${m.program.date(v.start,i).format(format)} · ${dayLabel(day.type)}")
                 if(i in v.gentleDays) Text("Лёгкий режим",style=MaterialTheme.typography.bodySmall)
+                v.repeatedLevels[i]?.let { Text("Повтор уровня $it",style=MaterialTheme.typography.bodySmall) }
                 v.feedback[i]?.let { Text("Ощущения: ${feedbackLabels[it]}",style=MaterialTheme.typography.bodySmall) }
             }
         }
@@ -268,10 +275,11 @@ class MainActivity : ComponentActivity() {
             }
             Switch(checked = v.soundEnabled, onCheckedChange = m::setSoundEnabled)
         }
+        VoiceSettings(m,v)
         ReminderPanel()
         BackupPanel(m)
         UpdatePanel()
-        Text("Версия 0.1.8 · тренировки офлайн · без рекламы")
+        Text("Версия 0.1.9 · тренировки офлайн · без рекламы")
     if(reset) AlertDialog(onDismissRequest={reset=false},title={Text("Сбросить прогресс?")},text={Text("Все локальные отметки будут удалены.")},confirmButton={TextButton(onClick={m.reset();reset=false}){Text("Сбросить")}},dismissButton={TextButton(onClick={reset=false}){Text("Отмена")}})
     if(chooseDate) AlertDialog(onDismissRequest={chooseDate=false},title={Text("Изменить дату?")},text={Text("Новая дата пересчитает календарь и сбросит отметки.")},confirmButton={TextButton(onClick={
         chooseDate=false

@@ -48,7 +48,7 @@ import kotlinx.coroutines.withContext
         }
     }
     Text("Резервная копия",style=MaterialTheme.typography.titleMedium)
-    Text("Сохраняются дата начала, выполненные тренировки, тема, звук, напоминания, оценки нагрузки и лёгкие занятия. Текущее незавершённое занятие не переносится.")
+    Text("Сохраняются дата начала, выполненные тренировки, тема, звук, напоминания, оценки нагрузки, лёгкие занятия, повтор уровня и голос. Текущее незавершённое занятие не переносится.")
     OutlinedButton(enabled=!busy,modifier=Modifier.fillMaxWidth(),onClick={export.launch("MiroslavFitness-progress.json")}) { Text("Сохранить прогресс в файл") }
     OutlinedButton(enabled=!busy,modifier=Modifier.fillMaxWidth(),onClick={restore.launch(arrayOf("application/json","text/plain","application/octet-stream"))}) { Text("Восстановить прогресс") }
     if(message.isNotEmpty()) Text(message)
