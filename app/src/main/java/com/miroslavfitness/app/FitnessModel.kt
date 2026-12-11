@@ -111,10 +111,11 @@ class FitnessModel(app: Application) : AndroidViewModel(app) {
         tone = null
         super.onCleared()
     }
-    fun begin(day: Day, gentle: Boolean = false, level: Int = day.week) {
+    // New workouts always use the scheduled normal plan. Legacy in-flight sessions
+    // retain their saved parameters so updating cannot increase their load mid-workout.
+    fun begin(day: Day) {
         if (mutable.value.session != null || day.index in mutable.value.completed || day.type !in listOf("strength","cardio")) return
-        val chosen = level.coerceIn(1,day.week)
-        val session = Session(day.index, remaining = program.steps(day,gentle,chosen).first().seconds, gentle = gentle, level = chosen)
+        val session = Session(day.index, remaining = program.steps(day).first().seconds, gentle = false, level = day.week)
         save(mutable.value.copy(session = session))
         announceStep(session)
     }

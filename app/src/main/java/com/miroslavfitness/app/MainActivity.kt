@@ -138,7 +138,6 @@ class MainActivity : ComponentActivity() {
     if (hasMotion) Text("Демонстрация 0,25× · нажми, чтобы увеличить", style = MaterialTheme.typography.labelMedium)
 }
 @Composable private fun DayCard(m: FitnessModel,v: FitnessState,d: Day) {
-    var choose by remember(d.index) { mutableStateOf(false) }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(14.dp), verticalArrangement=Arrangement.spacedBy(7.dp)) {
             Text("${m.program.date(v.start,d.index).format(format)} · неделя ${d.week}", style=MaterialTheme.typography.titleMedium)
@@ -147,15 +146,11 @@ class MainActivity : ComponentActivity() {
             else if(d.type in listOf("strength","cardio")) {
                 Text(adventureNames[d.week-1], color=MaterialTheme.colorScheme.primary, fontWeight=FontWeight.Bold)
                 Text(adventureMinutes(d.week,false), style=MaterialTheme.typography.bodyMedium)
-                Button(onClick={choose=true},modifier=Modifier.fillMaxWidth()) { Text("Выбрать тренировку") }
+                Button(onClick={m.begin(d)},modifier=Modifier.fillMaxWidth()) { Text("Начать тренировку") }
                 OutlinedButton(onClick={m.markDone(d)},modifier=Modifier.fillMaxWidth()) { Text("Уже выполнено") }
             } else Text(if(d.type=="active") "Подвижные игры или прогулка по самочувствию." else "Восстановление. Спокойная активность по желанию.")
         }
     }
-    if(choose) AdventureChoice(d, recommendGentle(v.completed,v.feedback), onClose={choose=false}, onStart={gentle,level ->
-        choose=false
-        m.begin(d,gentle,level)
-    })
 }
 @Composable private fun Home(m: FitnessModel,v: FitnessState) {
     val adventureWeek = (java.time.temporal.ChronoUnit.DAYS.between(v.start, LocalDate.now()).coerceIn(0L,55L).toInt()/7)
@@ -279,7 +274,7 @@ class MainActivity : ComponentActivity() {
         ReminderPanel()
         BackupPanel(m)
         UpdatePanel()
-        Text("Версия 0.1.9 · тренировки офлайн · без рекламы")
+        Text("Версия 0.1.10 · тренировки офлайн · без рекламы")
     if(reset) AlertDialog(onDismissRequest={reset=false},title={Text("Сбросить прогресс?")},text={Text("Все локальные отметки будут удалены.")},confirmButton={TextButton(onClick={m.reset();reset=false}){Text("Сбросить")}},dismissButton={TextButton(onClick={reset=false}){Text("Отмена")}})
     if(chooseDate) AlertDialog(onDismissRequest={chooseDate=false},title={Text("Изменить дату?")},text={Text("Новая дата пересчитает календарь и сбросит отметки.")},confirmButton={TextButton(onClick={
         chooseDate=false
