@@ -60,14 +60,20 @@ def gif_delays(data):
     return delays
 
 assert p["animation_speed"] == .25
-for e in lib.values():
-    assert e["animation_speed"] == .25
-    if "animation" in e:
-        delays = gif_delays((root / e["animation"]).read_bytes())
-        assert len(delays) == 4 and all(d == e["animation_frame_ms"] for d in delays), (e["id"], delays)
-    else:
-        assert len(e["animation_frames"]) == 4 and e["animation_frame_ms"] == 680
-        for path in e["animation_frames"]:
-            assert ET.parse(root / path).getroot().tag.endswith("}svg"), path
-assert sum("animation" in e for e in lib.values()) == 11
-print("OK: 13 motion demos, 11 GIFs at quarter speed, 2 vector fallbacks")
+assert len(lib) == 13
+gif_paths = set()
+for key, e in lib.items():
+    assert e["animation_speed"] == .25, key
+    assert e["animation_style"] == "cartoon_gif", key
+    assert not e.get("animation_frames"), key
+    path = e["animation"]
+    assert path == f"assets/animations/{key}.gif", key
+    assert path not in gif_paths, path
+    gif_paths.add(path)
+    data = (root / path).read_bytes()
+    delays = gif_delays(data)
+    assert len(delays) == 4 and all(d == e["animation_frame_ms"] for d in delays), (key, delays)
+    assert 600 <= e["animation_frame_ms"] <= 720, key
+    assert b"NETSCAPE2.0\x03\x01\x00\x00\x00" in data, (key, "not looping")
+assert len(gif_paths) == 13
+print("OK: 13 original cartoon GIFs, four frames each, quarter speed, infinite loop; no SVG animation fallback")

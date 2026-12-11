@@ -255,7 +255,7 @@ class MainActivity : ComponentActivity() {
             }
             Switch(checked = v.soundEnabled, onCheckedChange = m::setSoundEnabled)
         }
-        Text("Версия 0.1.3 · офлайн · без рекламы")
+        Text("Версия 0.1.4 · офлайн · без рекламы")
     if(reset) AlertDialog(onDismissRequest={reset=false},title={Text("Сбросить прогресс?")},text={Text("Все локальные отметки будут удалены.")},confirmButton={TextButton(onClick={m.reset();reset=false}){Text("Сбросить")}},dismissButton={TextButton(onClick={reset=false}){Text("Отмена")}})
     if(chooseDate) AlertDialog(onDismissRequest={chooseDate=false},title={Text("Изменить дату?")},text={Text("Новая дата пересчитает календарь и сбросит отметки.")},confirmButton={TextButton(onClick={
         chooseDate=false

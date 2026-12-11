@@ -229,15 +229,10 @@
       "starting_position": "Встань устойчиво, руки на поясе или согнуты.",
       "execution": "Плавно поверни корпус вправо и влево, без усилия.",
       "technique_and_safety": "Не выполняй резкие скручивания.",
-      "animation_frames": [
-        "assets/animations/trunk_turn_neutral.svg",
-        "assets/exercises/trunk_turn.svg",
-        "assets/animations/trunk_turn_neutral.svg",
-        "assets/animations/trunk_turn_opposite.svg"
-      ],
       "animation_frame_ms": 680,
       "animation_speed": 0.25,
-      "animation_style": "vector_fallback"
+      "animation_style": "cartoon_gif",
+      "animation": "assets/animations/trunk_turn.gif"
     },
     "side_bend": {
       "id": "side_bend",
@@ -246,15 +241,10 @@
       "starting_position": "Встань прямо, стопы на ширине плеч.",
       "execution": "Плавно наклонись вправо и влево в удобном диапазоне.",
       "technique_and_safety": "Не пружинь и не наклоняйся через боль.",
-      "animation_frames": [
-        "assets/animations/side_bend_neutral.svg",
-        "assets/exercises/side_bend.svg",
-        "assets/animations/side_bend_neutral.svg",
-        "assets/animations/side_bend_opposite.svg"
-      ],
       "animation_frame_ms": 680,
       "animation_speed": 0.25,
-      "animation_style": "vector_fallback"
+      "animation_style": "cartoon_gif",
+      "animation": "assets/animations/side_bend.gif"
     }
   },
   "weeks": [
@@ -1013,6 +1003,6 @@
   ],
   "initial_progress": [],
   "illustration_format": "svg",
-  "illustration_note": "11 оригинальных мультяшных GIF с замедлением 0,25× и 2 покадровые SVG-демонстрации. Недельные карточки остаются статическими.",
+  "illustration_note": "13 оригинальных мультяшных GIF с замедлением 0,25×. Недельные карточки остаются статическими SVG.",
   "animation_speed": 0.25
 }
