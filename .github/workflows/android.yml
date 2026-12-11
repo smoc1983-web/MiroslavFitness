@@ -43,6 +43,14 @@ jobs:
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: MiroslavFitness-0.1.5-debug
+          name: MiroslavFitness-0.1.6-debug
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+  publish:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release.yml
+    secrets: inherit

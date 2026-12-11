@@ -166,16 +166,7 @@ class MainActivity : ComponentActivity() {
         Text("Неделя $week",modifier=Modifier.weight(1f).padding(horizontal=12.dp),fontWeight=FontWeight.Bold)
         OutlinedButton(onClick={week++},enabled=week<8) { Text("›") }
     }
-    val w=m.program.weeks[week-1]
-    if(v.start==m.program.defaultStart) Art(w.image,800f/1120f)
-    else Text("Даты пересчитаны: ${m.program.date(v.start,(week-1)*7).format(format)} — ${m.program.date(v.start,week*7-1).format(format)}")
-    Text("Силовая · ${w.sets} круг(а); кардио · ${w.rounds} круг(а)",fontWeight=FontWeight.Bold)
-    w.doses.forEach { dose ->
-        val e=m.program.exercises.getValue(dose.id)
-        Text("${e.name} — ${dose.label()}",style=MaterialTheme.typography.titleMedium)
-        ExerciseArt(e)
-        Text(e.start); Text(e.execution); Text(e.safety)
-    }
+    WeeklyOverview(m.program, v.start, week, v.completed)
 }
 @Composable private fun SessionScreen(m: FitnessModel,v: FitnessState) {
     val s=v.session ?: return
@@ -257,7 +248,7 @@ class MainActivity : ComponentActivity() {
         }
         BackupPanel(m)
         UpdatePanel()
-        Text("Версия 0.1.5 · тренировки офлайн · без рекламы")
+        Text("Версия 0.1.6 · тренировки офлайн · без рекламы")
     if(reset) AlertDialog(onDismissRequest={reset=false},title={Text("Сбросить прогресс?")},text={Text("Все локальные отметки будут удалены.")},confirmButton={TextButton(onClick={m.reset();reset=false}){Text("Сбросить")}},dismissButton={TextButton(onClick={reset=false}){Text("Отмена")}})
     if(chooseDate) AlertDialog(onDismissRequest={chooseDate=false},title={Text("Изменить дату?")},text={Text("Новая дата пересчитает календарь и сбросит отметки.")},confirmButton={TextButton(onClick={
         chooseDate=false
