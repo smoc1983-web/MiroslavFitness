@@ -20,15 +20,15 @@ import coil.decode.GifDecoder
 import coil.decode.ImageDecoderDecoder
 import kotlinx.coroutines.delay
 
-@Composable internal fun CoordinationMissions(program: Program) {
+@Composable internal fun CoordinationMissions(program: Program, restDay: Boolean = false) {
     if(program.coordination.isEmpty()) return
     var selected by remember { mutableStateOf<Dose?>(null) }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Игровое задание", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text("По желанию в день прогулок и игр. Это не обязательная тренировка и не влияет на прогресс.")
+            Text("Дополнительные задания", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(if(restDay) "Сегодня отдых. Можно посмотреть упражнения, а поиграть в другой день." else "Выбери одну короткую игру по желанию. Лучше в день прогулок и игр. Дополнительные задания не обязательны и не влияют на прогресс.")
             program.coordination.forEach { dose ->
-                val title = if(dose.id == "balance_wall") "Статуя" else program.exercises.getValue(dose.id).name
+                val title = missionName(dose.id,program.exercises.getValue(dose.id).name)
                 OutlinedButton(onClick = { selected = dose }, modifier = Modifier.fillMaxWidth()) {
                     Text("$title · ${dose.label()}")
                 }
@@ -36,11 +36,11 @@ import kotlinx.coroutines.delay
         }
     }
     selected?.let { dose ->
-        CoordinationGame(program.exercises.getValue(dose.id),dose) { selected = null }
+        CoordinationGame(program.exercises.getValue(dose.id),dose,previewOnly=restDay) { selected = null }
     }
 }
 
-@Composable private fun CoordinationGame(exercise: Exercise, dose: Dose, close: () -> Unit) {
+@Composable private fun CoordinationGame(exercise: Exercise, dose: Dose, previewOnly: Boolean, close: () -> Unit) {
     val context = LocalContext.current
     val loader = remember(context) {
         ImageLoader.Builder(context).components {
@@ -49,6 +49,7 @@ import kotlinx.coroutines.delay
     }
     DisposableEffect(loader) { onDispose { loader.shutdown() } }
     val duration = dose.amount
+    val timed = dose.unit == "seconds"
     var remaining by remember(dose) { mutableIntStateOf(duration) }
     var deadline by remember(dose) { mutableLongStateOf(0L) }
     var side by remember(dose) { mutableIntStateOf(0) }
@@ -70,7 +71,7 @@ import kotlinx.coroutines.delay
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Column(Modifier.weight(1f, fill = false).heightIn(max = 540.dp).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Игра: Статуя", style = MaterialTheme.typography.headlineSmall)
+                    Text(missionName(dose.id,exercise.name), style = MaterialTheme.typography.headlineSmall)
                     Text(exercise.name, style = MaterialTheme.typography.titleMedium)
                     AsyncImage(model = "file:///android_asset/${requireNotNull(exercise.animation)}", imageLoader = loader,
                         contentDescription = exercise.name, contentScale = ContentScale.Fit,
@@ -78,25 +79,39 @@ import kotlinx.coroutines.delay
                     Text(exercise.start)
                     Text(exercise.execution)
                     Text(exercise.safety, style = MaterialTheme.typography.bodySmall)
-                    Text(if(side == 0) "Первая нога" else "Другая нога", fontWeight = FontWeight.Bold)
-                    Text("$remaining сек.", style = MaterialTheme.typography.headlineMedium)
-                    Button(onClick = {
-                        if(deadline > 0) {
-                            remaining = (((deadline-SystemClock.elapsedRealtime()).coerceAtLeast(0L)+999L)/1000L).toInt()
-                            deadline = 0L
+                    Text(dose.label(),fontWeight = FontWeight.Bold)
+                    if(previewOnly) {
+                        Text("Сегодня восстановление. Это просмотр техники без выполнения.")
+                    } else {
+                        if(dose.perSide) Text(missionSideLabel(dose.id,side),fontWeight = FontWeight.Bold)
+                        Text(if(timed) "$remaining сек." else "Осталось: $remaining",style = MaterialTheme.typography.headlineMedium)
+                        if(timed) {
+                            Button(onClick = {
+                                if(deadline > 0) {
+                                    remaining = (((deadline-SystemClock.elapsedRealtime()).coerceAtLeast(0L)+999L)/1000L).toInt()
+                                    deadline = 0L
+                                } else if(remaining > 0) {
+                                    deadline = SystemClock.elapsedRealtime() + remaining * 1000L
+                                }
+                            }, enabled = remaining > 0, modifier = Modifier.fillMaxWidth()) {
+                                Text(if(deadline > 0) "Пауза" else "Начать / продолжить")
+                            }
                         } else {
-                            if(remaining == 0) remaining = duration
-                            deadline = SystemClock.elapsedRealtime() + remaining * 1000L
+                            Button(onClick = { remaining = nextMissionRep(remaining) },
+                                enabled = remaining > 0, modifier = Modifier.fillMaxWidth()) {
+                                Text("Отметить повторение")
+                            }
                         }
-                    }, modifier = Modifier.fillMaxWidth()) {
-                        Text(if(deadline > 0) "Пауза" else if(remaining == 0) "Повторить" else "Начать / продолжить")
+                        if(dose.perSide && side == 0) OutlinedButton(onClick = {
+                            deadline = 0L
+                            side = 1
+                            remaining = duration
+                        }, modifier = Modifier.fillMaxWidth()) { Text("Перейти на другую сторону") }
+                        if(remaining == 0) Text(if(dose.perSide && side == 0)
+                            "Отдохни. Можно поменять сторону или закончить."
+                            else "Здорово! Игра закончена. Теперь можно отдохнуть.")
+                        Text("При усталости или плохом самочувствии закончи игру.",style = MaterialTheme.typography.bodySmall)
                     }
-                    OutlinedButton(onClick = {
-                        deadline = 0L
-                        side = 1 - side
-                        remaining = duration
-                    }, modifier = Modifier.fillMaxWidth()) { Text("Поменять ногу") }
-                    if(remaining == 0) Text("Здорово! Поставь обе ноги на пол и отдохни.")
                 }
                 Button(onClick = close, modifier = Modifier.fillMaxWidth()) { Text("Закончить игру") }
             }

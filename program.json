@@ -1023,6 +1023,36 @@
       "amount": 10,
       "unit": "seconds",
       "per_side": true
+    },
+    {
+      "exercise_id": "march",
+      "amount": 20,
+      "unit": "seconds",
+      "per_side": false
+    },
+    {
+      "exercise_id": "cross_knee",
+      "amount": 4,
+      "unit": "reps",
+      "per_side": true
+    },
+    {
+      "exercise_id": "shadow_box",
+      "amount": 15,
+      "unit": "seconds",
+      "per_side": false
+    },
+    {
+      "exercise_id": "calf_raise",
+      "amount": 6,
+      "unit": "reps",
+      "per_side": false
+    },
+    {
+      "exercise_id": "arm_circles",
+      "amount": 6,
+      "unit": "reps",
+      "per_side": false
     }
   ]
 }

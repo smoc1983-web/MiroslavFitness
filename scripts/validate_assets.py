@@ -24,7 +24,11 @@ for path in paths:
         assert path in {e["animation"] for e in lib.values()}, path
 assert sum(path.endswith(".svg") for path in paths) == 22
 games = p["coordination_games"]
-assert games == [{"exercise_id":"balance_wall","amount":10,"unit":"seconds","per_side":True}]
+assert [(g["exercise_id"], g["amount"], g["unit"], g["per_side"]) for g in games] == [
+    ("balance_wall",10,"seconds",True), ("march",20,"seconds",False),
+    ("cross_knee",4,"reps",True), ("shadow_box",15,"seconds",False),
+    ("calf_raise",6,"reps",False), ("arm_circles",6,"reps",False)]
+assert len({g["exercise_id"] for g in games}) == len(games)
 planned = p["warmup"] + p["cardio_exercises"] + [d for w in p["weeks"] for d in w["strength_exercises"]]
 assert not any(d["exercise_id"] == "balance_wall" for d in planned)
 for dose in planned + games:
