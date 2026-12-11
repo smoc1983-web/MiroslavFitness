@@ -245,6 +245,18 @@
       "animation_speed": 0.25,
       "animation_style": "cartoon_gif",
       "animation": "assets/animations/side_bend.gif"
+    },
+    "balance_wall": {
+      "id": "balance_wall",
+      "name": "Стойка на одной ноге у стены",
+      "illustration": "assets/animations/balance_wall.gif",
+      "starting_position": "Встань рядом со стеной на ровном нескользком полу. Коснись стены ладонью, смотри вперёд.",
+      "execution": "Слегка подними одну ногу и постой до 10 секунд. Поставь стопу на пол, спокойно отдохни, затем поменяй ногу. Не нужно поднимать колено высоко.",
+      "technique_and_safety": "Держись за стену, если нужно. Не закрывай глаза, не задерживай дыхание. Если теряешь равновесие, поставь обе ноги на пол. При боли или головокружении остановись и скажи взрослому.",
+      "animation": "assets/animations/balance_wall.gif",
+      "animation_frame_ms": 680,
+      "animation_speed": 0.25,
+      "animation_style": "cartoon_gif"
     }
   },
   "weeks": [
@@ -1003,6 +1015,14 @@
   ],
   "initial_progress": [],
   "illustration_format": "svg",
-  "illustration_note": "13 оригинальных мультяшных GIF с замедлением 0,25×. Недельные карточки остаются статическими SVG.",
-  "animation_speed": 0.25
+  "illustration_note": "14 локальных мультяшных GIF, четыре кадра, скорость 0,25×. Стойка на одной ноге — необязательная игра, не часть обязательной нагрузки.",
+  "animation_speed": 0.25,
+  "coordination_games": [
+    {
+      "exercise_id": "balance_wall",
+      "amount": 10,
+      "unit": "seconds",
+      "per_side": true
+    }
+  ]
 }

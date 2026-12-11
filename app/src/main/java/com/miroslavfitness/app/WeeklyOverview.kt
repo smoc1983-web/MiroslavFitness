@@ -77,6 +77,7 @@ private val dayDate = DateTimeFormatter.ofPattern("EEE, dd.MM", Locale.forLangua
     Text("Кардио · ${w.rounds} ${if (w.rounds == 1) "круг" else "круга"}",
         style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
     ExerciseGrid(program, program.cardio) { selected = it }
+    CoordinationMissions(program)
     Text("Разминка", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
     ExerciseGrid(program, program.warmup) { selected = it }
     Card(Modifier.fillMaxWidth()) {

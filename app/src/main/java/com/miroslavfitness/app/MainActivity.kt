@@ -163,6 +163,7 @@ class MainActivity : ComponentActivity() {
     if(current!=null) DayCard(m,v,current) else Text(if(today.isBefore(v.start)) "Старт: ${v.start.format(format)}" else "Календарь программы завершён. Посмотри дневник.")
     val next=m.program.days.firstOrNull { m.program.date(v.start,it.index)>today && it.type in listOf("strength","cardio") && it.index !in v.completed }
     if(next!=null){ Text("Следующее занятие",style=MaterialTheme.typography.titleMedium); DayCard(m,v,next) }
+    if(current?.type == "active") CoordinationMissions(m.program)
     AdventureAchievements(m.program,v)
     Text("Тренируйся спокойно, по самочувствию. Отдых — часть тренировки.")
 }
@@ -274,7 +275,7 @@ class MainActivity : ComponentActivity() {
         ReminderPanel()
         BackupPanel(m)
         UpdatePanel()
-        Text("Версия 0.1.10 · тренировки офлайн · без рекламы")
+        Text("Версия 0.1.11 · тренировки офлайн · без рекламы")
     if(reset) AlertDialog(onDismissRequest={reset=false},title={Text("Сбросить прогресс?")},text={Text("Все локальные отметки будут удалены.")},confirmButton={TextButton(onClick={m.reset();reset=false}){Text("Сбросить")}},dismissButton={TextButton(onClick={reset=false}){Text("Отмена")}})
     if(chooseDate) AlertDialog(onDismissRequest={chooseDate=false},title={Text("Изменить дату?")},text={Text("Новая дата пересчитает календарь и сбросит отметки.")},confirmButton={TextButton(onClick={
         chooseDate=false

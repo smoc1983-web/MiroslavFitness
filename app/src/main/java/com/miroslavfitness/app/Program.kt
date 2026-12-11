@@ -15,7 +15,7 @@ data class Week(val number: Int, val image: String, val sets: Int, val rounds: I
 data class Step(val title: String, val dose: Dose? = null, val seconds: Int = 0, val detail: String = "", val optional: Boolean = false)
 data class Program(val defaultStart: LocalDate, val days: List<Day>, val weeks: List<Week>,
     val exercises: Map<String, Exercise>, val warmup: List<Dose>, val cardio: List<Dose>,
-    val cooldown: String, val rules: List<String>) {
+    val cooldown: String, val rules: List<String>, val coordination: List<Dose> = emptyList()) {
     fun date(start: LocalDate, index: Int): LocalDate = start.plusDays(index.toLong())
     fun steps(day: Day, gentle: Boolean = false, level: Int = day.week): List<Step> {
         require(day.type == "strength" || day.type == "cardio")
@@ -80,11 +80,12 @@ data class Program(val defaultStart: LocalDate, val days: List<Day>, val weeks: 
             }
             val warmup = doses(root.getJSONArray("warmup"))
             val cardio = doses(root.getJSONArray("cardio_exercises"))
+            val coordination = root.optJSONArray("coordination_games")?.let { doses(it) }.orEmpty()
             require(days.size == 56 && weeks.size == 8 && days.count { it.type == "strength" } == 24 && days.count { it.type == "cardio" } == 8)
             require(days.zipWithNext().none { (a,b) -> a.type == "strength" && b.type == "strength" })
-            require((warmup + cardio + weeks.flatMap { it.doses }).all { it.id in exercises && it.amount > 0 && it.unit in listOf("reps","seconds") })
+            require((warmup + cardio + weeks.flatMap { it.doses } + coordination).all { it.id in exercises && it.amount > 0 && it.unit in listOf("reps","seconds") })
             val rules = root.getJSONArray("rules")
-            return Program(start, days, weeks, exercises, warmup, cardio, root.getString("cooldown"), rules.list { rules.getString(it) })
+            return Program(start, days, weeks, exercises, warmup, cardio, root.getString("cooldown"), rules.list { rules.getString(it) }, coordination)
         }
     }
 }
