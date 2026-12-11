@@ -275,7 +275,7 @@ class MainActivity : ComponentActivity() {
         ReminderPanel()
         BackupPanel(m)
         UpdatePanel()
-        Text("Версия 0.1.13 · тренировки офлайн · без рекламы")
+        Text("Версия 0.2.0 · тренировки офлайн · без рекламы")
     if(reset) AlertDialog(onDismissRequest={reset=false},title={Text("Сбросить прогресс?")},text={Text("Все локальные отметки будут удалены.")},confirmButton={TextButton(onClick={m.reset();reset=false}){Text("Сбросить")}},dismissButton={TextButton(onClick={reset=false}){Text("Отмена")}})
     if(chooseDate) AlertDialog(onDismissRequest={chooseDate=false},title={Text("Изменить дату?")},text={Text("Новая дата пересчитает календарь и сбросит отметки.")},confirmButton={TextButton(onClick={
         chooseDate=false

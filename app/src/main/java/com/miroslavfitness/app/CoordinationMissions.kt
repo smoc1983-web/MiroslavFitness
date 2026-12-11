@@ -27,6 +27,7 @@ import kotlinx.coroutines.delay
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Дополнительные задания", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(if(restDay) "Сегодня отдых. Можно посмотреть упражнения, а поиграть в другой день." else "Выбери одну короткую игру по желанию. Лучше в день прогулок и игр. Дополнительные задания не обязательны и не влияют на прогресс.")
+            Text("${program.coordination.size} игр · выбери одну",style = MaterialTheme.typography.bodySmall)
             program.coordination.forEach { dose ->
                 val title = missionName(dose.id,program.exercises.getValue(dose.id).name)
                 OutlinedButton(onClick = { selected = dose }, modifier = Modifier.fillMaxWidth()) {
@@ -75,7 +76,7 @@ import kotlinx.coroutines.delay
                     Text(exercise.name, style = MaterialTheme.typography.titleMedium)
                     AsyncImage(model = "file:///android_asset/${requireNotNull(exercise.animation)}", imageLoader = loader,
                         contentDescription = exercise.name, contentScale = ContentScale.Fit,
-                        modifier = Modifier.fillMaxWidth().aspectRatio(2f))
+                        modifier = Modifier.fillMaxWidth().aspectRatio(missionAspectRatio(dose.id)))
                     Text(exercise.start)
                     Text(exercise.execution)
                     Text(exercise.safety, style = MaterialTheme.typography.bodySmall)
@@ -99,7 +100,7 @@ import kotlinx.coroutines.delay
                         } else {
                             Button(onClick = { remaining = nextMissionRep(remaining) },
                                 enabled = remaining > 0, modifier = Modifier.fillMaxWidth()) {
-                                Text("Отметить повторение")
+                                Text(if(dose.id == "heel_to_toe" || dose.id == "side_steps") "Отметить шаг" else "Отметить повторение")
                             }
                         }
                         if(dose.perSide && side == 0) OutlinedButton(onClick = {

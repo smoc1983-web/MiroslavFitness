@@ -257,6 +257,66 @@
       "animation_frame_ms": 680,
       "animation_speed": 0.25,
       "animation_style": "cartoon_gif"
+    },
+    "heel_to_toe": {
+      "id": "heel_to_toe",
+      "name": "Ходьба пятка к носку",
+      "illustration": "assets/animations/heel_to_toe.gif",
+      "starting_position": "Встань на ровном нескользком полу, выбери свободную прямую линию. Руки можно развести для равновесия.",
+      "execution": "Шагай по линии, ставь пятку одной ноги близко к носку другой. Сделай до 10 спокойных шагов, останавливайся по необходимости.",
+      "technique_and_safety": "Не закрывай глаза. Не спеши и не ставь стопы вплотную, если так неудобно. При потере равновесия поставь ноги шире. Рядом может быть стена для опоры.",
+      "animation": "assets/animations/heel_to_toe.gif",
+      "animation_frame_ms": 680,
+      "animation_speed": 0.25,
+      "animation_style": "cartoon_gif"
+    },
+    "side_steps": {
+      "id": "side_steps",
+      "name": "Приставные шаги",
+      "illustration": "assets/animations/side_steps.gif",
+      "starting_position": "Встань прямо, стопы рядом, колени мягкие. Освободи место справа и слева.",
+      "execution": "Сделай небольшой шаг в сторону и приставь вторую ногу. Выполни до 5 шагов в одну сторону и затем в другую. Если места мало, возвращайся к исходной точке после каждого шага.",
+      "technique_and_safety": "Не скрещивай ноги, не прыгай и не делай слишком широких шагов. Держи корпус устойчиво.",
+      "animation": "assets/animations/side_steps.gif",
+      "animation_frame_ms": 680,
+      "animation_speed": 0.25,
+      "animation_style": "cartoon_gif"
+    },
+    "soft_hops": {
+      "id": "soft_hops",
+      "name": "Мягкие прыжки",
+      "illustration": "assets/animations/soft_hops.gif",
+      "starting_position": "Встань на ровном нескользком полу, стопы примерно на ширине таза, колени слегка согнуты.",
+      "execution": "Сделай маленький прыжок вверх двумя ногами. Приземлись тихо, мягко согни колени и восстанови равновесие. Повтори до 5 раз, делая паузу после каждого прыжка.",
+      "technique_and_safety": "Не прыгай высоко и не стремись к скорости. Если прыжки неудобны, просто поднимайся на носки. При боли остановись.",
+      "animation": "assets/animations/soft_hops.gif",
+      "animation_frame_ms": 680,
+      "animation_speed": 0.25,
+      "animation_style": "cartoon_gif"
+    },
+    "w_raise": {
+      "id": "w_raise",
+      "name": "Разведение рук буквой W",
+      "illustration": "assets/animations/w_raise.gif",
+      "starting_position": "Встань прямо, расслабь плечи. Руки свободно опущены.",
+      "execution": "Согни локти, разведи их немного в стороны и подними предплечья так, чтобы руки напоминали букву W. Мягко сблизь лопатки, затем опусти руки. Повтори до 6 раз.",
+      "technique_and_safety": "Не поднимай плечи к ушам, не прогибай поясницу и не тяни руки назад через дискомфорт. Дыши спокойно.",
+      "animation": "assets/animations/w_raise.gif",
+      "animation_frame_ms": 680,
+      "animation_speed": 0.25,
+      "animation_style": "cartoon_gif"
+    },
+    "imaginary_rope": {
+      "id": "imaginary_rope",
+      "name": "Воображаемая скакалка",
+      "illustration": "assets/animations/imaginary_rope.gif",
+      "starting_position": "Встань на ровной свободной площадке, локти немного согнуты, кисти по бокам.",
+      "execution": "Представь, что держишь скакалку. Вращай кистями небольшими кругами и выполняй невысокие мягкие прыжки или просто шагай на месте. До 15 секунд в удобном темпе.",
+      "technique_and_safety": "Приземляйся мягко, не спеши. Шаги без прыжков — полноценная замена. При боли или усталости остановись.",
+      "animation": "assets/animations/imaginary_rope.gif",
+      "animation_frame_ms": 680,
+      "animation_speed": 0.25,
+      "animation_style": "cartoon_gif"
     }
   },
   "weeks": [
@@ -1015,7 +1075,7 @@
   ],
   "initial_progress": [],
   "illustration_format": "svg",
-  "illustration_note": "14 локальных мультяшных GIF, четыре кадра, скорость 0,25×. Стойка на одной ноге — необязательная игра, не часть обязательной нагрузки.",
+  "illustration_note": "19 локальных мультяшных GIF, четыре кадра, скорость 0,25×. Дополнительные задания добровольны и не входят в обязательную нагрузку.",
   "animation_speed": 0.25,
   "coordination_games": [
     {
@@ -1052,6 +1112,36 @@
       "exercise_id": "arm_circles",
       "amount": 6,
       "unit": "reps",
+      "per_side": false
+    },
+    {
+      "exercise_id": "heel_to_toe",
+      "amount": 10,
+      "unit": "reps",
+      "per_side": false
+    },
+    {
+      "exercise_id": "side_steps",
+      "amount": 5,
+      "unit": "reps",
+      "per_side": true
+    },
+    {
+      "exercise_id": "soft_hops",
+      "amount": 5,
+      "unit": "reps",
+      "per_side": false
+    },
+    {
+      "exercise_id": "w_raise",
+      "amount": 6,
+      "unit": "reps",
+      "per_side": false
+    },
+    {
+      "exercise_id": "imaginary_rope",
+      "amount": 15,
+      "unit": "seconds",
       "per_side": false
     }
   ]
