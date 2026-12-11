@@ -25,7 +25,7 @@ internal object WorkoutReminders {
     private const val ACTION = "com.miroslavfitness.app.WORKOUT_REMINDER"
     private fun prefs(c: Context) = c.getSharedPreferences("workout_reminders", 0)
     private fun progress(c: Context) = c.getSharedPreferences("fitness_v1", 0)
-    private fun manager(c: Context) = c.getSystemService(AlarmManager::class.java)
+    private fun manager(c: Context) = requireNotNull(c.getSystemService(AlarmManager::class.java))
     fun settings(c: Context): ReminderSettings {
         val p = prefs(c)
         return ReminderSettings(p.getBoolean("enabled", false),
@@ -36,7 +36,7 @@ internal object WorkoutReminders {
         NotificationManagerCompat.from(c).areNotificationsEnabled()
     fun exactAllowed(c: Context) = Build.VERSION.SDK_INT < 31 || manager(c).canScheduleExactAlarms()
     fun channel(c: Context) {
-        c.getSystemService(NotificationManager::class.java).createNotificationChannel(
+        requireNotNull(c.getSystemService(NotificationManager::class.java)).createNotificationChannel(
             NotificationChannel(CHANNEL, "Напоминания о тренировках", NotificationManager.IMPORTANCE_DEFAULT))
     }
     private fun alarmIntent(c: Context, key: String = "", at: Long = 0L) =
@@ -59,7 +59,7 @@ internal object WorkoutReminders {
         am.cancel(alarmIntent(c))
         val s = settings(c)
         if (!s.enabled) {
-            c.getSystemService(NotificationManager::class.java).cancel(NOTIFICATION)
+            requireNotNull(c.getSystemService(NotificationManager::class.java)).cancel(NOTIFICATION)
             return
         }
         channel(c)
@@ -75,7 +75,7 @@ internal object WorkoutReminders {
         am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
     }
     fun progressChanged(c: Context) {
-        c.getSystemService(NotificationManager::class.java).cancel(NOTIFICATION)
+        requireNotNull(c.getSystemService(NotificationManager::class.java)).cancel(NOTIFICATION)
         refresh(c)
     }
     fun onReceive(c: Context, intent: Intent) {
@@ -102,7 +102,7 @@ internal object WorkoutReminders {
                 .setContentText("${dayLabel(day.type)} · неделя ${day.week}. Начни, когда будешь готов.")
                 .setContentIntent(open).setAutoCancel(true).setPriority(NotificationCompat.PRIORITY_DEFAULT).build()
             try {
-                c.getSystemService(NotificationManager::class.java).notify(NOTIFICATION, notification)
+                requireNotNull(c.getSystemService(NotificationManager::class.java)).notify(NOTIFICATION, notification)
                 p.edit().putString("last", key).apply()
             } catch (_: SecurityException) { }
         }

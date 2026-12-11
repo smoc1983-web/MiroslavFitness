@@ -116,8 +116,9 @@ private val dayDate = DateTimeFormatter.ofPattern("EEE, dd.MM", Locale.forLangua
 // Decode just the first frame from the same packaged GIF. No legacy SVG and no network.
 @Composable private fun GifPreview(path: String, description: String) {
     val context = LocalContext.current
-    val bitmap by produceState<ImageBitmap?>(initialValue = null, path, context) {
-        value = withContext(Dispatchers.IO) {
+    var bitmap by remember(path, context) { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(path, context) {
+        bitmap = withContext(Dispatchers.IO) {
             runCatching {
                 context.assets.open(path).use { stream ->
                     BitmapFactory.decodeStream(stream, null, BitmapFactory.Options().apply { inSampleSize = 2 })?.asImageBitmap()
