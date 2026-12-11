@@ -10,8 +10,8 @@ android {
         applicationId = "com.miroslavfitness.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 8
-        versionName = "0.1.7"
+        versionCode = 9
+        versionName = "0.1.8"
     }
     val releaseStore = System.getenv("MIROSLAV_KEYSTORE_FILE")
     val releasePassword = System.getenv("MIROSLAV_KEYSTORE_PASSWORD")

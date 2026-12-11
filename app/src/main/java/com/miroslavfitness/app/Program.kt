@@ -17,18 +17,19 @@ data class Program(val defaultStart: LocalDate, val days: List<Day>, val weeks: 
     val exercises: Map<String, Exercise>, val warmup: List<Dose>, val cardio: List<Dose>,
     val cooldown: String, val rules: List<String>) {
     fun date(start: LocalDate, index: Int): LocalDate = start.plusDays(index.toLong())
-    fun steps(day: Day): List<Step> {
+    fun steps(day: Day, gentle: Boolean = false): List<Step> {
         require(day.type == "strength" || day.type == "cardio")
         val week = weeks[day.week - 1]
-        val doses = if (day.type == "strength") week.doses else cardio
-        val sets = if (day.type == "strength") week.sets else week.rounds
+        val planned = if (day.type == "strength") week.doses else cardio
+        val doses = if (gentle) planned.map { gentleDose(it) } else planned
+        val sets = if (gentle) 1 else if (day.type == "strength") week.sets else week.rounds
         return buildList {
             add(Step("Разминка", detail = "Начни спокойно. Дыши свободно."))
             warmup.forEach { add(Step("Разминка", it, if (it.unit == "seconds") it.amount else 0)) }
             repeat(sets) { round ->
                 if (round > 0) add(Step("Отдых между кругами", seconds = 90, detail = "Продолжай только по готовности.", optional = true))
                 doses.forEachIndexed { index, dose ->
-                    if (index > 0) add(Step("Отдых", seconds = 45, detail = "Можно отдохнуть дольше.", optional = round > 0))
+                    if (index > 0) add(Step("Отдых", seconds = if (gentle) 60 else 45, detail = "Можно отдохнуть дольше.", optional = round > 0))
                     add(Step("Круг ${round + 1} из $sets", dose, if (dose.unit == "seconds") dose.amount else 0, optional = round > 0))
                 }
             }

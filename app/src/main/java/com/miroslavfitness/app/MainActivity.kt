@@ -79,6 +79,7 @@ class MainActivity : ComponentActivity() {
             }
             }
         }
+        if (v.session == null && v.pendingFeedback != null) AdventureFeedback(m)
     }
 }
 @Composable private fun Hero(title: String, sub: String) {
@@ -131,20 +132,29 @@ class MainActivity : ComponentActivity() {
     if (hasMotion) Text("Демонстрация 0,25× · нажми, чтобы увеличить", style = MaterialTheme.typography.labelMedium)
 }
 @Composable private fun DayCard(m: FitnessModel,v: FitnessState,d: Day) {
+    var choose by remember(d.index) { mutableStateOf(false) }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(14.dp), verticalArrangement=Arrangement.spacedBy(7.dp)) {
             Text("${m.program.date(v.start,d.index).format(format)} · неделя ${d.week}", style=MaterialTheme.typography.titleMedium)
             Text(dayLabel(d.type), fontWeight=FontWeight.Bold)
             if(d.index in v.completed) Text("✓ Выполнено")
             else if(d.type in listOf("strength","cardio")) {
-                Button(onClick={m.begin(d)},modifier=Modifier.fillMaxWidth()) { Text("Начать") }
+                Text(adventureNames[d.week-1], color=MaterialTheme.colorScheme.primary, fontWeight=FontWeight.Bold)
+                Text(adventureMinutes(d.week,false), style=MaterialTheme.typography.bodyMedium)
+                Button(onClick={choose=true},modifier=Modifier.fillMaxWidth()) { Text("Выбрать тренировку") }
                 OutlinedButton(onClick={m.markDone(d)},modifier=Modifier.fillMaxWidth()) { Text("Уже выполнено") }
             } else Text(if(d.type=="active") "Подвижные игры или прогулка по самочувствию." else "Восстановление. Спокойная активность по желанию.")
         }
     }
+    if(choose) AdventureChoice(d, recommendGentle(v.completed,v.feedback), onClose={choose=false}, onStart={gentle ->
+        choose=false
+        m.begin(d,gentle)
+    })
 }
 @Composable private fun Home(m: FitnessModel,v: FitnessState) {
-    Text("Прогресс: ${v.completed.size} из 32 тренировок",style=MaterialTheme.typography.titleLarge)
+    val adventureWeek = (java.time.temporal.ChronoUnit.DAYS.between(v.start, LocalDate.now()).coerceIn(0L,55L).toInt()/7)
+    Hero(adventureNames[adventureWeek],adventureMessages[adventureWeek])
+    Text("Твоё путешествие: ${v.completed.size} из 32 занятий",style=MaterialTheme.typography.titleLarge)
     LinearProgressIndicator(progress={v.completed.size/32f},modifier=Modifier.fillMaxWidth())
     val today=LocalDate.now()
     val current=m.program.days.firstOrNull { m.program.date(v.start,it.index)==today }
@@ -152,6 +162,7 @@ class MainActivity : ComponentActivity() {
     if(current!=null) DayCard(m,v,current) else Text(if(today.isBefore(v.start)) "Старт: ${v.start.format(format)}" else "Календарь программы завершён. Посмотри дневник.")
     val next=m.program.days.firstOrNull { m.program.date(v.start,it.index)>today && it.type in listOf("strength","cardio") && it.index !in v.completed }
     if(next!=null){ Text("Следующее занятие",style=MaterialTheme.typography.titleMedium); DayCard(m,v,next) }
+    AdventureAchievements(m.program,v)
     Text("Тренируйся спокойно, по самочувствию. Отдых — часть тренировки.")
 }
 @Composable private fun CalendarScreen(m: FitnessModel,v: FitnessState) {
@@ -174,9 +185,9 @@ class MainActivity : ComponentActivity() {
 }
 @Composable private fun SessionScreen(m: FitnessModel,v: FitnessState) {
     val s=v.session ?: return
-    val steps=m.program.steps(m.program.days[s.day])
+    val steps=m.program.steps(m.program.days[s.day], s.gentle)
     val step=steps[s.step]
-    Hero(step.title,"Шаг ${s.step+1} из ${steps.size}")
+    Hero(step.title,"Шаг ${s.step+1} из ${steps.size}" + if(s.gentle) " · лёгкий режим" else "")
     LinearProgressIndicator(progress={(s.step+1f)/steps.size},modifier=Modifier.fillMaxWidth())
     if(step.dose!=null) {
         val d=step.dose
@@ -193,7 +204,7 @@ class MainActivity : ComponentActivity() {
 }
 @Composable private fun SessionControls(m: FitnessModel,v: FitnessState) {
     val s=v.session ?: return
-    val steps=m.program.steps(m.program.days[s.day])
+    val steps=m.program.steps(m.program.days[s.day], s.gentle)
     val step=steps[s.step]
     var confirm by remember { mutableStateOf(false) }
     Surface(shadowElevation=6.dp, tonalElevation=3.dp) {
@@ -226,10 +237,17 @@ class MainActivity : ComponentActivity() {
 @Composable private fun Diary(m:FitnessModel,v:FitnessState) {
     Text("Дневник",style=MaterialTheme.typography.headlineSmall)
     Text("Выполнено: ${v.completed.size} / 32",fontWeight=FontWeight.Bold)
+    AdventureAchievements(m.program,v)
     if(v.completed.isEmpty()) Text("Здесь появятся выполненные тренировки.")
     v.completed.sortedDescending().forEach { i ->
         val day=m.program.days[i]
-        Card(Modifier.fillMaxWidth()) { Text("✓ ${m.program.date(v.start,i).format(format)} · ${dayLabel(day.type)}",Modifier.padding(16.dp)) }
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                Text("✓ ${m.program.date(v.start,i).format(format)} · ${dayLabel(day.type)}")
+                if(i in v.gentleDays) Text("Лёгкий режим",style=MaterialTheme.typography.bodySmall)
+                v.feedback[i]?.let { Text("Ощущения: ${feedbackLabels[it]}",style=MaterialTheme.typography.bodySmall) }
+            }
+        }
     }
 }
 @Composable private fun Settings(m:FitnessModel,v:FitnessState) {
@@ -253,7 +271,7 @@ class MainActivity : ComponentActivity() {
         ReminderPanel()
         BackupPanel(m)
         UpdatePanel()
-        Text("Версия 0.1.7 · тренировки офлайн · без рекламы")
+        Text("Версия 0.1.8 · тренировки офлайн · без рекламы")
     if(reset) AlertDialog(onDismissRequest={reset=false},title={Text("Сбросить прогресс?")},text={Text("Все локальные отметки будут удалены.")},confirmButton={TextButton(onClick={m.reset();reset=false}){Text("Сбросить")}},dismissButton={TextButton(onClick={reset=false}){Text("Отмена")}})
     if(chooseDate) AlertDialog(onDismissRequest={chooseDate=false},title={Text("Изменить дату?")},text={Text("Новая дата пересчитает календарь и сбросит отметки.")},confirmButton={TextButton(onClick={
         chooseDate=false
