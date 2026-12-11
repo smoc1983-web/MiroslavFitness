@@ -21,7 +21,7 @@ class FitnessModel(app: Application) : AndroidViewModel(app) {
     private val prefs = app.getSharedPreferences("fitness_v1", 0)
     private var tone: ToneGenerator? = null
     private val coach = VoiceCoach(app)
-    val voiceStatus = coach.status
+    internal val voiceStatus = coach.status
     private var foreground = false
     private fun read(): FitnessState {
         val start = runCatching { LocalDate.parse(prefs.getString("start", program.defaultStart.toString())) }.getOrDefault(program.defaultStart)
